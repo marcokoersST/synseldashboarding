@@ -178,6 +178,11 @@ const navItems: NavItem[] = [
     path: "/concepts/omzet-dashboard-vernieuwd",
   },
   {
+    icon: LineChart,
+    label: "Omzet Overzicht",
+    path: "/concepts/omzet-overzicht",
+  },
+  {
     icon: Phone,
     label: "Call Dashboarding",
     path: "/calldashboarding",

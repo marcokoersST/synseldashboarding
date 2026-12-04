@@ -94,6 +94,7 @@ const SysteemHygiene = lazy(() => import("./pages/concepts/SysteemHygiene"));
 const BonusTabelOverzicht = lazy(() => import("./pages/concepts/BonusTabelOverzicht"));
 const OmzetDashboardVernieuwd = lazy(() => import("./pages/concepts/OmzetDashboardVernieuwd"));
 const CallDashboarding = lazy(() => import("./pages/concepts/CallDashboarding"));
+const OmzetOverzicht = lazy(() => import("./pages/concepts/OmzetOverzicht"));
 
 // Bouw je eigen business
 const BouwJeEigenBusiness = lazy(() => import("./pages/business/BouwJeEigenBusiness"));
@@ -192,6 +193,7 @@ const App = () => (
               <Route path="/concepts/systeem-hygiene" element={<SysteemHygiene />} />
               <Route path="/concepts/bonus-tabel" element={<BonusTabelOverzicht />} />
               <Route path="/concepts/omzet-dashboard-vernieuwd" element={<OmzetDashboardVernieuwd />} />
+              <Route path="/concepts/omzet-overzicht" element={<OmzetOverzicht />} />
               <Route path="/calldashboarding" element={<CallDashboarding />} />
               <Route path="/concepts/calldashboarding" element={<CallDashboarding />} />
               <Route path="/bouw-je-eigen-business" element={<BouwJeEigenBusiness />} />

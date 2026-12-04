@@ -1,0 +1,103 @@
+import { describe, it, expect } from "vitest";
+import {
+  overzichtConsultants, getOverzichtConsultant, standaardConsultantId, weekVanDatum, weekBereik, periodeBereik,
+  periodeVanDatum, datumLabel, totaalGefactureerd, kandidatenInBereik, omzetPerPeriode, cumulatief,
+  historischOverzicht, plaatsingStatus, korteDatum,
+} from "./omzetOverzichtData";
+import { formatEuro } from "@/components/omzet-overzicht/formatEuro";
+
+const vandaag = new Date(2026, 11, 4); // vrijdag 4 december 2026, W49 = P13
+const label = (b: { van: Date; tot: Date }) => `${datumLabel(b.van)} t/m ${datumLabel(b.tot)}`;
+
+describe("Weken en periodes (zoals het origineel: 4 ISO-weken per periode)", () => {
+  it("geeft de huidige week ma–zo", () => {
+    expect(label(weekVanDatum(vandaag))).toBe("2026-11-30 t/m 2026-12-06");
+    expect(label(weekBereik(2026, 47))).toBe("2026-11-16 t/m 2026-11-22");
+  });
+
+  it("rekent periodes in blokken van 4 ISO-weken, P13 met W53", () => {
+    expect(periodeVanDatum(vandaag)).toBe(13);
+    expect(label(periodeBereik(2026, 12))).toBe("2026-11-02 t/m 2026-11-29");
+    expect(label(periodeBereik(2026, 13))).toBe("2026-11-30 t/m 2027-01-03");
+    expect(label(periodeBereik(2026, 1))).toBe("2025-12-29 t/m 2026-01-25");
+  });
+
+  it("schrijft de startdatum zoals het origineel", () => {
+    expect(korteDatum("2024-01-02")).toBe("2 jan 2024");
+    expect(formatEuro(327698)).toBe("€ 327.698");
+    expect(formatEuro(-176794)).toBe("−€ 176.794");
+  });
+});
+
+describe("Facturatie per kandidaat", () => {
+  const c = getOverzichtConsultant(standaardConsultantId);
+
+  it("valt terug op de standaardconsultant bij een onbekend id", () => {
+    expect(getOverzichtConsultant(999999).id).toBe(standaardConsultantId);
+    expect(getOverzichtConsultant(NaN).id).toBe(standaardConsultantId);
+  });
+
+  it("heeft in de lopende week en periode nog niets gefactureerd", () => {
+    expect(totaalGefactureerd(c, weekVanDatum(vandaag), vandaag)).toBe(0);
+    expect(totaalGefactureerd(c, periodeBereik(2026, 13), vandaag)).toBe(0);
+    expect(totaalGefactureerd(c, weekBereik(2026, 47), vandaag)).toBeGreaterThan(0);
+  });
+
+  it("telt de weken van een periode op tot het periodetotaal", () => {
+    const weken = [45, 46, 47, 48].reduce((som, w) => som + totaalGefactureerd(c, weekBereik(2026, w), vandaag), 0);
+    expect(totaalGefactureerd(c, periodeBereik(2026, 12), vandaag)).toBe(weken);
+  });
+
+  it("sorteert kandidaten op potentiële marge, hoogste eerst", () => {
+    const rijen = kandidatenInBereik(c, periodeBereik(2026, 12), vandaag);
+    expect(rijen.length).toBeGreaterThan(5);
+    rijen.slice(1).forEach((r, i) => expect(r.potMarge).toBeLessThanOrEqual(rijen[i].potMarge));
+  });
+
+  it("toont alleen plaatsingen die in het bereik vallen, met de status van vandaag", () => {
+    const week = kandidatenInBereik(c, weekVanDatum(vandaag), vandaag);
+    expect(week.every((r) => r.status !== "Afgevallen tijdens detacheringsperiode" && r.status !== "Overgenomen na detacheringsperiode")).toBe(true);
+    const nieuw = c.plaatsingen.find((p) => p.startdatum > "2026-12-06");
+    expect(nieuw).toBeDefined();
+    expect(week.some((r) => r.id === nieuw?.id)).toBe(false);
+    expect(plaatsingStatus(nieuw!, vandaag)).toMatch(/Contract getekend|Won/);
+  });
+});
+
+describe("Historisch vs. geprojecteerd", () => {
+  const c = getOverzichtConsultant(standaardConsultantId);
+
+  it("YTD is het laatste werkelijke punt en P13 voegt nog niets toe", () => {
+    const h = historischOverzicht(c, 13, vandaag);
+    const cum = cumulatief(omzetPerPeriode(c, vandaag));
+    expect(h.ytd).toBe(cum[12]);
+    expect(h.punten[12].werkelijk).toBe(h.ytd);
+    expect(cum[12]).toBe(cum[11]);
+    expect(h.punten.filter((p) => p.geprojecteerd !== null)).toHaveLength(1);
+  });
+
+  it("de stijging per periode is gelijk aan het periodetotaal van de facturatietegel", () => {
+    const h = historischOverzicht(c, 13, vandaag);
+    const stijgingP12 = (h.punten[11].werkelijk ?? 0) - (h.punten[10].werkelijk ?? 0);
+    expect(stijgingP12).toBe(totaalGefactureerd(c, periodeBereik(2026, 12), vandaag));
+  });
+
+  it("knipt bij een eerdere periode de lijn af en projecteert door tot P13", () => {
+    const h = historischOverzicht(c, 8, vandaag);
+    expect(h.punten[7].werkelijk).toBe(h.ytd);
+    expect(h.punten[8].werkelijk).toBeNull();
+    expect(h.punten[7].geprojecteerd).toBe(h.ytd);
+    expect(h.punten[12].geprojecteerd).toBeGreaterThan(h.ytd);
+    expect(h.punten[12].bestGeprojecteerd).toBeGreaterThan(h.bestYtd);
+  });
+
+  it("de best performer is nooit de gekozen consultant en heeft de hoogste YTD van de rest", () => {
+    overzichtConsultants.forEach((o) => {
+      const h = historischOverzicht(o, 13, vandaag);
+      expect(h.bestPerformer?.id).not.toBe(o.id);
+      overzichtConsultants
+        .filter((x) => x.id !== o.id)
+        .forEach((x) => expect(cumulatief(omzetPerPeriode(x, vandaag))[12]).toBeLessThanOrEqual(h.bestYtd));
+    });
+  });
+});
