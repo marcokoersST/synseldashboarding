@@ -1,33 +1,19 @@
 import { useMemo, useState } from "react";
-import { Bar, BarChart, CartesianGrid, Rectangle, XAxis, YAxis } from "recharts";
+import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from "recharts";
 import { ChevronLeft, ChevronRight, BarChart3, Table2 } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { ChartContainer, ChartLegend, ChartLegendContent, ChartStyle, ChartTooltip, type ChartConfig } from "@/components/ui/chart";
+import { ChartContainer, ChartLegend, ChartLegendContent, ChartStyle, ChartTooltip } from "@/components/ui/chart";
 import { cn } from "@/lib/utils";
 import {
   omzetConsultantsPerType, omzetTypes, getUitsplitsingPerType, omzetLaatste13Periodes,
-  type OmzetType, type PeriodeOmzetPerType,
+  type OmzetType,
 } from "@/data/omzetDashboardVernieuwdData";
+import { omzetMoney as money, omzetTypeChartConfig as chartConfig, periodeLabel } from "./omzetTypeKleuren";
+import { PeriodeTooltip, StapelSegment, type StapelProps } from "./OmzetStapelOnderdelen";
 
-const money = new Intl.NumberFormat("nl-NL", { style: "currency", currency: "EUR", maximumFractionDigits: 0 });
 const signed = (v: number) => `${v > 0 ? "+" : v < 0 ? "−" : ""}${money.format(Math.abs(v))}`;
-
-// Vaste kleur per omzettype (gevalideerd op kleurenblind-veiligheid, licht en donker); de kleur hoort bij het type, niet bij de volgorde
-const TYPE_KLEUR: Record<OmzetType, { light: string; dark: string }> = {
-  jigler: { light: "#2a78d6", dark: "#3987e5" },
-  please: { light: "#eb6834", dark: "#d95926" },
-  ws: { light: "#1baf7a", dark: "#199e70" },
-  margefacturatie: { light: "#eda100", dark: "#c98500" },
-  overnamefee: { light: "#e87ba4", dark: "#d55181" },
-};
-
-const chartConfig = Object.fromEntries(
-  omzetTypes.map((t) => [t.key, { label: t.label, theme: TYPE_KLEUR[t.key] }])
-) satisfies ChartConfig;
-
-const periodeLabel = (r: { jaar: string; periode: string }) => `${r.periode} '${r.jaar.slice(2)}`;
 
 interface Props {
   rows: { name: string }[];
@@ -199,50 +185,6 @@ function Kpi({ label, value, className }: { label: string; value: string; classN
     <div className="rounded-lg border border-border p-3">
       <div className="text-xs text-muted-foreground">{label}</div>
       <div className={cn("mt-1 text-lg font-bold tabular-nums", className)}>{value}</div>
-    </div>
-  );
-}
-
-type StapelProps = { x?: number; y?: number; width?: number; height?: number; fill?: string; payload?: PeriodeOmzetPerType };
-
-/** Gestapeld segment: 2px tussenruimte naar het segment erboven; alleen het bovenste gevulde segment krijgt ronde hoeken */
-function StapelSegment({ x = 0, y = 0, width = 0, height = 0, fill, payload, type, types }: StapelProps & { type: OmzetType; types: OmzetType[] }) {
-  const bovenste = payload ? [...types].reverse().find((t) => payload[t] > 0) : undefined;
-  const isBovenste = bovenste === type;
-  const gap = isBovenste ? 0 : Math.min(2, height);
-  return (
-    <Rectangle
-      x={x}
-      y={y + gap}
-      width={width}
-      height={Math.max(0, height - gap)}
-      fill={fill}
-      radius={isBovenste ? [4, 4, 0, 0] : 0}
-    />
-  );
-}
-
-type TooltipItem = { dataKey?: string | number; value?: number };
-
-/** Tooltip per periode: types in dezelfde volgorde als de stapel (bovenste eerst) plus het totaal */
-function PeriodeTooltip({ active, payload, label, types }: { active?: boolean; payload?: TooltipItem[]; label?: string; types: OmzetType[] }) {
-  if (!active || !payload?.length) return null;
-  const waarde = (t: OmzetType) => Number(payload.find((p) => p.dataKey === t)?.value ?? 0);
-  const totaal = types.reduce((s, t) => s + waarde(t), 0);
-  return (
-    <div className="grid min-w-[11rem] gap-1.5 rounded-lg border border-border/50 bg-background px-2.5 py-1.5 text-xs shadow-xl">
-      <div className="font-medium">{label}</div>
-      {[...types].reverse().map((t) => (
-        <div key={t} className="flex items-center gap-2">
-          <span className="h-2.5 w-2.5 shrink-0 rounded-[2px]" style={{ background: `var(--color-${t})` }} />
-          <span className="flex-1 text-muted-foreground">{chartConfig[t].label}</span>
-          <span className="font-medium tabular-nums text-foreground">{money.format(waarde(t))}</span>
-        </div>
-      ))}
-      <div className="flex items-center justify-between border-t border-border/50 pt-1.5 font-medium">
-        <span>Totaal</span>
-        <span className="tabular-nums">{money.format(totaal)}</span>
-      </div>
     </div>
   );
 }

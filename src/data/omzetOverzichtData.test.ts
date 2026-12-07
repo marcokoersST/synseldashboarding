@@ -2,8 +2,9 @@ import { describe, it, expect } from "vitest";
 import {
   overzichtConsultants, getOverzichtConsultant, standaardConsultantId, weekVanDatum, weekBereik, periodeBereik,
   periodeVanDatum, datumLabel, totaalGefactureerd, kandidatenInBereik, omzetPerPeriode, cumulatief,
-  historischOverzicht, plaatsingStatus, korteDatum,
+  historischOverzicht, plaatsingStatus, korteDatum, facturen, omzetVerloop, laatste13IsoPeriodes, leesDatum,
 } from "./omzetOverzichtData";
+import { alleOmzetTypes } from "./omzetDashboardVernieuwdData";
 import { formatEuro } from "@/components/omzet-overzicht/formatEuro";
 
 const vandaag = new Date(2026, 11, 4); // vrijdag 4 december 2026, W49 = P13
@@ -98,6 +99,56 @@ describe("Historisch vs. geprojecteerd", () => {
       overzichtConsultants
         .filter((x) => x.id !== o.id)
         .forEach((x) => expect(cumulatief(omzetPerPeriode(x, vandaag))[12]).toBeLessThanOrEqual(h.bestYtd));
+    });
+  });
+});
+
+describe("Omzet afgelopen 13 periodes per type", () => {
+  const c = getOverzichtConsultant(standaardConsultantId);
+  const somTypes = (r: Record<string, unknown>) => alleOmzetTypes.reduce((som, t) => som + Number(r[t]), 0);
+
+  it("telt per periode op tot dezelfde omzet als de andere tegels", () => {
+    const verloop = omzetVerloop(c, vandaag);
+    expect(verloop.map((r) => `${r.periode} '${r.jaar.slice(2)}`)).toEqual(Array.from({ length: 13 }, (_, i) => `P${i + 1} '26`));
+    const perPeriode = omzetPerPeriode(c, vandaag);
+    verloop.forEach((r, i) => expect(somTypes(r)).toBe(perPeriode[i]));
+    expect(somTypes(verloop[11])).toBe(totaalGefactureerd(c, periodeBereik(2026, 12), vandaag));
+  });
+
+  it("loopt over de jaargrens als de huidige periode niet P13 is", () => {
+    const inP3 = new Date(2026, 2, 4); // W10 = P3 '26
+    expect(periodeVanDatum(inP3)).toBe(3);
+    const vensters = laatste13IsoPeriodes(inP3);
+    expect(vensters[0]).toEqual({ jaar: 2025, periode: 4 });
+    expect(vensters[12]).toEqual({ jaar: 2026, periode: 3 });
+    const verloop = omzetVerloop(c, inP3);
+    expect(verloop).toHaveLength(13);
+    const p10 = verloop.find((r) => r.jaar === "2025" && r.periode === "P10");
+    expect(somTypes(p10!)).toBe(totaalGefactureerd(c, periodeBereik(2025, 10), inP3));
+    expect(label(periodeBereik(2025, 13))).toBe("2025-12-01 t/m 2025-12-28");
+  });
+
+  it("rekent een overname fee alleen bij overgenomen plaatsingen", () => {
+    overzichtConsultants.forEach((o) => {
+      facturen(o, vandaag).filter((f) => f.type === "overnamefee").forEach((f) => {
+        const p = o.plaatsingen.find((x) => x.id === f.plaatsingId);
+        expect(p?.eindStatus).toBe("Overgenomen na detacheringsperiode");
+        expect(p?.einddatum).not.toBeNull();
+      });
+    });
+    expect(overzichtConsultants.some((o) => facturen(o, vandaag).some((f) => f.type === "overnamefee"))).toBe(true);
+  });
+
+  it("factureert een W&S-fee pas als de week is afgesloten, met status Won", () => {
+    const laatsteAfgeslotenZondag = leesDatum("2026-11-29");
+    overzichtConsultants.forEach((o) => {
+      const ws = facturen(o, vandaag).filter((f) => f.type === "ws");
+      ws.forEach((f) => expect(f.factuurdatum <= laatsteAfgeslotenZondag).toBe(true));
+      o.plaatsingen.filter((p) => p.omzetType === "ws").forEach((p) => {
+        expect(plaatsingStatus(p, vandaag)).toBe("Won");
+        const gefactureerd = ws.filter((f) => f.plaatsingId === p.id).length;
+        expect(gefactureerd).toBe(weekVanDatum(leesDatum(p.startdatum)).tot <= laatsteAfgeslotenZondag ? 1 : 0);
+      });
     });
   });
 });

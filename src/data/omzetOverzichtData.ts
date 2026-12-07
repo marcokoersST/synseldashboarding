@@ -6,6 +6,7 @@ import {
   addDays, addWeeks, differenceInCalendarDays, format, getISOWeek, getISOWeeksInYear, getISOWeekYear,
   startOfDay, startOfISOWeek, startOfISOWeekYear,
 } from "date-fns";
+import { alleOmzetTypes, type OmzetType, type PeriodeOmzetPerType } from "@/data/omzetDashboardVernieuwdData";
 
 export type PlaatsingStatus =
   | "5 | Momenteel gedetacheerd"
@@ -17,8 +18,12 @@ export type PlaatsingStatus =
 type StartStatus = "4.2 | Contract getekend" | "Won";
 type EindStatus = "Afgevallen tijdens detacheringsperiode" | "Overgenomen na detacheringsperiode";
 
+/** Type van de lopende facturatie; W&S is een eenmalige fee, overname fee komt bij een overname na detachering */
+export type PlaatsingOmzetType = Extract<OmzetType, "jigler" | "please" | "margefacturatie" | "ws">;
+
 export interface Plaatsing {
   id: string;
+  omzetType: PlaatsingOmzetType;
   kandidaat: string;
   klant: string;
   startdatum: string; // yyyy-MM-dd
@@ -26,7 +31,8 @@ export interface Plaatsing {
   startStatus: StartStatus; // status zolang de startdatum nog niet bereikt is
   eindStatus: EindStatus; // status zodra de einddatum voorbij is
   weekbedrag: number; // gefactureerd bedrag per volledige week
-  potMarge: number; // potentiële marge, zoals de kolom "Pot. marge" in het origineel
+  potMarge: number; // potentiële marge, zoals de kolom "Pot. marge" in het origineel; bij W&S de fee
+  fee: number; // W&S: de fee; detachering: overname fee als de kandidaat na de detachering wordt overgenomen
 }
 
 export interface OverzichtConsultant {
@@ -38,6 +44,7 @@ export interface OverzichtConsultant {
 
 export interface Factuur {
   plaatsingId: string;
+  type: OmzetType;
   factuurdatum: Date; // zondag van de gefactureerde week
   bedrag: number;
 }
@@ -168,7 +175,7 @@ interface ConsultantProfiel {
 
 // Namen komen uit de mock van het Omzetdashboard; ids zijn verzonnen.
 const profielen: ConsultantProfiel[] = [
-  { id: 1001, naam: "Delano Nikkels", startdatum: "2024-01-02", lopend: 14, afgerond: 6, nieuw: 3, weekMin: 380, weekMax: 600 },
+  { id: 1001, naam: "Delano Nikkels", startdatum: "2024-01-02", lopend: 14, afgerond: 6, nieuw: 3, weekMin: 345, weekMax: 545 },
   { id: 1002, naam: "Lars Hendriks", startdatum: "2022-09-01", lopend: 19, afgerond: 7, nieuw: 2, weekMin: 400, weekMax: 600 },
   { id: 1003, naam: "Miguel Kraaijeveld", startdatum: "2023-03-01", lopend: 17, afgerond: 5, nieuw: 2, weekMin: 380, weekMax: 560 },
   { id: 1004, naam: "Sijmen de Boer", startdatum: "2023-06-01", lopend: 14, afgerond: 5, nieuw: 1, weekMin: 330, weekMax: 520 },
@@ -187,6 +194,9 @@ const LAATSTE_START = new Date(2026, 9, 26);
 const LAATSTE_EINDE = new Date(2026, 10, 15);
 const NIEUW_VAN = new Date(2026, 10, 30);
 const NIEUW_DAGEN = 45;
+// W&S-fees vallen tussen deze data
+const WS_VAN = new Date(2025, 5, 2);
+const WS_TOT = new Date(2026, 11, 20);
 
 function kies<T>(lijst: T[], r: () => number): T {
   return lijst[Math.floor(r() * lijst.length)];
@@ -232,8 +242,13 @@ function maakPlaatsingen(p: ConsultantProfiel): Plaatsing[] {
       ? eindStatus === "Afgevallen tijdens detacheringsperiode" ? Math.round(r() * 1500) : 0
       : Math.round(9000 + r() * r() * 37000);
 
+    const id = `${p.id}-${i + 1}`;
+    const t = mulberry32(hash(`${id}|type`));
+    const x = t();
+    const omzetType: PlaatsingOmzetType = x < 0.12 ? "margefacturatie" : x < 0.27 ? "please" : "jigler";
     plaatsingen.push({
-      id: `${p.id}-${i + 1}`,
+      id,
+      omzetType,
       kandidaat,
       klant: kies(klanten, r),
       startdatum: datumLabel(start),
@@ -242,6 +257,34 @@ function maakPlaatsingen(p: ConsultantProfiel): Plaatsing[] {
       eindStatus,
       weekbedrag,
       potMarge,
+      fee: Math.round((2500 + t() * 2500) / 10) * 10,
+    });
+  }
+
+  // W&S: eenmalige fees (2–4 per consultant), ook uit een eigen random-reeks
+  const w = mulberry32(p.id * 104729);
+  const aantalWs = 2 + Math.floor(w() * 3);
+  const wsVan = new Date(Math.max(leesDatum(p.startdatum).getTime(), WS_VAN.getTime()));
+  const wsDagen = Math.max(1, differenceInCalendarDays(WS_TOT, wsVan));
+  for (let i = 0; i < aantalWs; i++) {
+    let kandidaat = "";
+    do kandidaat = `${kies(voornamen, w)} ${kies(achternamen, w)}`;
+    while (gebruikteNamen.has(kandidaat));
+    gebruikteNamen.add(kandidaat);
+    const datum = datumLabel(addDays(wsVan, Math.floor(w() * wsDagen)));
+    const fee = Math.round((5000 + w() * 8000) / 5) * 5;
+    plaatsingen.push({
+      id: `${p.id}-ws${i + 1}`,
+      omzetType: "ws",
+      kandidaat,
+      klant: kies(klanten, w),
+      startdatum: datum,
+      einddatum: datum,
+      startStatus: "Won",
+      eindStatus: "Overgenomen na detacheringsperiode",
+      weekbedrag: 0,
+      potMarge: fee,
+      fee,
     });
   }
   return plaatsingen;
@@ -261,6 +304,7 @@ export function getOverzichtConsultant(id: number | null | undefined): Overzicht
 }
 
 export function plaatsingStatus(p: Plaatsing, vandaag = new Date()): PlaatsingStatus {
+  if (p.omzetType === "ws") return "Won";
   const dag = startOfDay(vandaag);
   if (p.einddatum && leesDatum(p.einddatum) < dag) return p.eindStatus;
   if (leesDatum(p.startdatum) > dag) return p.startStatus;
@@ -285,7 +329,7 @@ function dagSleutel(d: Date) {
 
 // Facturen per consultant per "vandaag": de grafiek rekent alle consultants door bij elke periodewissel.
 const factuurCache = new Map<string, Factuur[]>();
-const periodeCache = new Map<string, number[]>();
+const perTypeCache = new Map<string, Map<string, Record<OmzetType, number>>>();
 
 export function facturen(c: OverzichtConsultant, vandaag = new Date()): Factuur[] {
   const sleutel = `${c.id}|${dagSleutel(vandaag)}`;
@@ -295,9 +339,20 @@ export function facturen(c: OverzichtConsultant, vandaag = new Date()): Factuur[
   const laatsteAfgeslotenZondag = addDays(weekVanDatum(vandaag).van, -1);
   const lijst: Factuur[] = [];
 
+  // eenmalige fee: gefactureerd op de zondag van de week waarin hij valt, zodra die week is afgesloten
+  const eenmalig = (p: Plaatsing, datum: Date, type: OmzetType, bedrag: number) => {
+    const zondag = addDays(startOfISOWeek(datum), 6);
+    if (zondag <= laatsteAfgeslotenZondag) lijst.push({ plaatsingId: p.id, type, factuurdatum: zondag, bedrag });
+  };
+
   c.plaatsingen.forEach((p) => {
     const start = leesDatum(p.startdatum);
     const einde = p.einddatum ? leesDatum(p.einddatum) : null;
+    if (p.omzetType === "ws") {
+      eenmalig(p, start, "ws", p.fee);
+      return;
+    }
+    if (einde && p.eindStatus === "Overgenomen na detacheringsperiode") eenmalig(p, einde, "overnamefee", p.fee);
     for (let maandag = startOfISOWeek(start); ; maandag = addDays(maandag, 7)) {
       const zondag = addDays(maandag, 6);
       if (zondag > laatsteAfgeslotenZondag || (einde && maandag > einde)) break;
@@ -310,10 +365,13 @@ export function facturen(c: OverzichtConsultant, vandaag = new Date()): Factuur[
         }
       }
       if (werkdagen === 0) continue;
-      // kleine variatie per week (uren, overwerk); in de bouwvak en rond de kerst minder uren
+      // kleine variatie per week (uren, overwerk); in de bouwvak en rond de kerst minder uren.
+      // Margefacturatie is een vast bedrag per week.
       const r = mulberry32(hash(`${p.id}|${dagSleutel(maandag)}`))();
-      const factor = (0.9 + r * 0.2) * (isVakantieweek(maandag) ? 0.55 : 1) * (werkdagen / 5);
-      lijst.push({ plaatsingId: p.id, factuurdatum: zondag, bedrag: Math.round(p.weekbedrag * factor) });
+      const factor = p.omzetType === "margefacturatie"
+        ? werkdagen / 5
+        : (0.9 + r * 0.2) * (isVakantieweek(maandag) ? 0.55 : 1) * (werkdagen / 5);
+      lijst.push({ plaatsingId: p.id, type: p.omzetType, factuurdatum: zondag, bedrag: Math.round(p.weekbedrag * factor) });
     }
   });
   factuurCache.set(sleutel, lijst);
@@ -339,19 +397,55 @@ export function kandidatenInBereik(c: OverzichtConsultant, bereik: Bereik, vanda
 }
 
 // ─── Historisch vs. geprojecteerd ──────────────────────────────────────────
-/** Gefactureerd per periode (P1–P13) in het ISO-jaar van "vandaag"; periodes na vandaag zijn 0 */
-export function omzetPerPeriode(c: OverzichtConsultant, vandaag = new Date()): number[] {
-  const sleutel = `${c.id}|${dagSleutel(vandaag)}`;
-  const bewaard = periodeCache.get(sleutel);
-  if (bewaard) return [...bewaard];
+function legeTypes(): Record<OmzetType, number> {
+  return Object.fromEntries(alleOmzetTypes.map((t) => [t, 0])) as Record<OmzetType, number>;
+}
 
-  const jaar = boekjaar(vandaag);
-  const perPeriode = periodeNummers.map(() => 0);
+/** Gefactureerd per (ISO-jaar, periode) en omzettype; sleutel "2026-13" */
+function omzetPerPeriodeEnType(c: OverzichtConsultant, vandaag: Date): Map<string, Record<OmzetType, number>> {
+  const sleutel = `${c.id}|${dagSleutel(vandaag)}`;
+  const bewaard = perTypeCache.get(sleutel);
+  if (bewaard) return bewaard;
+  const perPeriode = new Map<string, Record<OmzetType, number>>();
   facturen(c, vandaag).forEach((f) => {
-    if (boekjaar(f.factuurdatum) === jaar) perPeriode[periodeVanDatum(f.factuurdatum) - 1] += f.bedrag;
+    const key = `${boekjaar(f.factuurdatum)}-${periodeVanDatum(f.factuurdatum)}`;
+    const rij = perPeriode.get(key) ?? legeTypes();
+    rij[f.type] += f.bedrag;
+    perPeriode.set(key, rij);
   });
-  periodeCache.set(sleutel, perPeriode);
-  return [...perPeriode];
+  perTypeCache.set(sleutel, perPeriode);
+  return perPeriode;
+}
+
+function somVanTypes(rij: Record<OmzetType, number> | undefined) {
+  return rij ? alleOmzetTypes.reduce((som, t) => som + rij[t], 0) : 0;
+}
+
+/** Gefactureerd per periode (P1–P13) in het ISO-jaar van "vandaag", alle omzettypes samen; periodes na vandaag zijn 0 */
+export function omzetPerPeriode(c: OverzichtConsultant, vandaag = new Date()): number[] {
+  const jaar = boekjaar(vandaag);
+  const perPeriode = omzetPerPeriodeEnType(c, vandaag);
+  return periodeNummers.map((p) => somVanTypes(perPeriode.get(`${jaar}-${p}`)));
+}
+
+/** De laatste 13 periodes t/m de huidige, over de jaargrens heen; oudste eerst */
+export function laatste13IsoPeriodes(vandaag = new Date()): { jaar: number; periode: number }[] {
+  const jaar = boekjaar(vandaag);
+  const huidig = periodeVanDatum(vandaag);
+  return Array.from({ length: 13 }, (_, i) => {
+    const n = huidig - 12 + i; // 0 of lager valt in het vorige ISO-jaar
+    return n > 0 ? { jaar, periode: n } : { jaar: jaar - 1, periode: n + 13 };
+  });
+}
+
+/** Omzet per type voor de laatste 13 periodes (oudste eerst), in de vorm van de consultantdetail van het Omzet dashboard */
+export function omzetVerloop(c: OverzichtConsultant, vandaag = new Date()): PeriodeOmzetPerType[] {
+  const perPeriode = omzetPerPeriodeEnType(c, vandaag);
+  return laatste13IsoPeriodes(vandaag).map(({ jaar, periode }) => ({
+    jaar: String(jaar),
+    periode: `P${periode}`,
+    ...(perPeriode.get(`${jaar}-${periode}`) ?? legeTypes()),
+  }));
 }
 
 export function cumulatief(reeks: number[]): number[] {

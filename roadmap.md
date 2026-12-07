@@ -28,5 +28,6 @@
 - [x] Omzet dashboard - vernieuwde versie: consultanttabellen sorteerbaar op groep 1, groep 2 en verschil (standaard verschil, hoog naar laag)
 - [x] Omzet dashboard - vernieuwde versie: periodekeuze met een kolom per jaar, zodat groepen over de jaargrens heen kunnen lopen (paneel B standaard P10–P12 '25 vs P13 '25–P2 '26)
 - [x] Omzet Overzicht (Concepts, /concepts/omzet-overzicht): nabouw van de twee omzettegels van analytics.synsel.nl/comparison met mockdata — facturatie per kandidaat (week / periode / aangepast) en historisch vs. geprojecteerd met best performer en "Jouw positie"; periodes = 4 ISO-weken zoals het origineel, consultant via ?consultantId=, Dev info en vertalingen
+- [x] Omzet Overzicht: facturatietegel opent standaard op de huidige periode; nieuwe tegel "Omzet afgelopen 13 periodes" (grafiek/tabel per type omzet, filter op type omzet) met dezelfde kleuren, stapels en tooltip als de consultantdetail van het Omzet dashboard (gedeeld via src/components/omzet/omzetTypeKleuren.ts en OmzetStapelOnderdelen.tsx); mockdata nu met omzettype per plaatsing, W&S-fees en overnamefees
 
 - [ ] Bonus Tabel: knop in Financieel-tab om Prijzen handmatig toe te wijzen (wacht op opzet Financieel-tab)

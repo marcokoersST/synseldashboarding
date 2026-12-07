@@ -24,7 +24,7 @@ interface FacturatieKaartProps {
 
 /** Omzet Overzicht · Facturatie per kandidaat: totaal gefactureerd en kandidaten voor een week, periode of eigen datumbereik */
 export function FacturatieKaart({ consultant, vandaag = new Date() }: FacturatieKaartProps) {
-  const [modus, setModus] = useState<Modus>("week");
+  const [modus, setModus] = useState<Modus>("periode");
   const [week, setWeek] = useState("huidig");
   const [periode, setPeriode] = useState("huidig");
   const [van, setVan] = useState("");
