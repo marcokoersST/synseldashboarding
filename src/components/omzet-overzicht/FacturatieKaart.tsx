@@ -8,6 +8,7 @@ import {
   totaalGefactureerd, weekBereik, weekVanDatum, wekenInJaar, type Bereik, type OverzichtConsultant,
 } from "@/data/omzetOverzichtData";
 import { formatEuro } from "./formatEuro";
+import { OmzetTypenInfo } from "./OmzetTypenInfo";
 
 type Modus = "week" | "periode" | "aangepast";
 
@@ -121,6 +122,7 @@ export function FacturatieKaart({ consultant, vandaag = new Date() }: Facturatie
           ) : (
             <div className="text-xs text-muted-foreground">Kies een begin- en einddatum</div>
           )}
+          <OmzetTypenInfo className="basis-full" />
         </div>
 
         {bereik && (

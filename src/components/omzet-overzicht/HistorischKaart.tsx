@@ -7,6 +7,7 @@ import {
   datumLabel, historischOverzicht, korteDatum, leesDatum, periodeNummers, periodeVanDatum, type OverzichtConsultant,
 } from "@/data/omzetOverzichtData";
 import { formatEuro, formatEuroK } from "./formatEuro";
+import { OmzetTypenInfo } from "./OmzetTypenInfo";
 
 const KLEUR_WERKELIJK = "hsl(var(--teal))";
 const KLEUR_PROJECTIE = "hsl(var(--primary))";
@@ -108,6 +109,7 @@ export function HistorischKaart({ consultant, vandaag = new Date() }: Historisch
           <div className="text-xs text-muted-foreground">
             <span>Startdatum:</span> {korteDatum(consultant.startdatum)}
           </div>
+          <OmzetTypenInfo className="mt-1.5" />
         </div>
 
         <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-1 text-[11px] text-muted-foreground">
