@@ -5,6 +5,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { BonusConsultantDetail } from "@/components/bonus/BonusConsultantDetail";
+import { BonusUitlegDialog } from "@/components/bonus/BonusUitlegDialog";
 import { RankingDevInfo } from "@/components/dashboard/RankingDevInfo";
 import { cn } from "@/lib/utils";
 import { BONUS_UNITS, BonusRecord, DEFAULT_PERIODE, PERIODES, bonusRecordsForPeriode, periodeWeeks } from "@/data/bonusTabelData";
@@ -146,6 +147,7 @@ export default function BonusTabelOverzicht() {
               </div>
             </PopoverContent>
           </Popover>
+          <BonusUitlegDialog />
           <RankingDevInfo
             source="Static mock data reproducing the bonus spreadsheet (period 8 matches the source exactly; other periods are deterministic derivations)."
             filters="Period (P1–P13, 4 weeks each), unit multi-select, consultant multi-select (options limited to selected units). Column visibility persisted in localStorage."
@@ -170,6 +172,7 @@ export default function BonusTabelOverzicht() {
               "Row click opens a consultant detail view: revenue split (share of Totaal marge) and payout per bonus component (share of Totaal uit te keren)",
               "Hidden by default: Datum in dienst, Uitbetaling, Omzet Jigler, Omzet W&S, Omzet margefactuur, Omzet Please",
               "Footer row sums all visible monetary columns for the filtered rows",
+              "'Uitleg bonussen' button: consultant-facing explainer per bonus type (side menu, previous/next, arrow keys), transcribed from the PDF 'Bonusstructuur kort uitgelegd' (4 Dec 2026). Content lives in src/data/bonusUitleg.ts and stays Dutch (data-no-translate) because word-level translation would garble the policy text.",
             ]}
             rowCount={rows.length}
           />
