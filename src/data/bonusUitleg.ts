@@ -47,7 +47,7 @@ export const BONUS_SECTIES: BonusSectie[] = [
     kort: "Per dienstjaar · €1.000 – €40.000",
     kolommen: ["Targetbonus"],
     samenvatting:
-      "De targetbonus kun je ieder dienstjaar opnieuw verdienen op basis van de werkelijk gerealiseerde omzet in dat dienstjaar. Het dienstjaar wordt gerekend vanaf je datum van indiensttreding.",
+      "De targetbonus kun je ieder dienstjaar opnieuw verdienen op basis van de werkelijk gerealiseerde omzet in dat dienstjaar.",
     feiten: [
       { label: "Bonus", waarde: "€1.000 – €40.000 per dienstjaar" },
       { label: "Meetperiode", waarde: "Dienstjaar, gerekend vanaf je datum van indiensttreding" },
@@ -74,11 +74,10 @@ export const BONUS_SECTIES: BonusSectie[] = [
     titel: "Rollingforecastbonus",
     kort: "Per maand · €500 per RF-stap",
     kolommen: ["Forecastbonus", "Periodes forecastbonus"],
-    samenvatting:
-      "De rollingforecastbonus beloont je maandelijks voor het omzetniveau van een volgende salarisstap. Referentie: de gemiddelde omzet van de laatste drie meetellende periodes. Dat gemiddelde maal dertien geeft het RF-jaarniveau.",
+    samenvatting: "De rollingforecastbonus beloont je maandelijks voor het omzetniveau van een volgende salarisstap.",
     feiten: [
       { label: "Bonus", waarde: "€500 bruto per maand per RF-stap" },
-      { label: "Referentie", waarde: "Gemiddelde omzet laatste drie meetellende periodes × 13" },
+      { label: "Referentie", waarde: "Gemiddelde omzet van de laatste drie meetellende periodes × 13 = RF-jaarniveau" },
       { label: "Telt niet mee", waarde: "Vakantieperiodes P1, P8, P9 en P13" },
       { label: "Telt mee", waarde: "Detachering, margefacturatie en (vervroegde) overnames; W&S niet" },
     ],
@@ -201,11 +200,22 @@ export const RF_STAPPEN: [number, number][] = [
   [1_500_000, 115_385],
 ];
 
-export const HPC_CLUBS: { club: string; bonusPerMaand: number; toegang: string; periodeomzet?: number; jaarniveau?: number }[] = [
-  { club: "Fast Growers", bonusPerMaand: 500, toegang: "Minimaal €7.500 groei in periodeomzet ten opzichte van drie meetellende periodes eerder." },
-  { club: "HPC 7,5 Ton", bonusPerMaand: 1000, toegang: "Minimaal €57.692 periodeomzet (jaarniveau €750.000).", periodeomzet: 57_692, jaarniveau: 750_000 },
-  { club: "HPC Million", bonusPerMaand: 2000, toegang: "Minimaal €76.923 periodeomzet (jaarniveau €1.000.000).", periodeomzet: 76_923, jaarniveau: 1_000_000 },
+const BEHOUD_TON_MILLION = "Houd de omzetgrens vast en heb minimaal zes geplaatste kandidaten in de laatste drie niet-vakantieperiodes.";
+
+export const HPC_CLUBS: { club: string; bonusPerMaand: number; toegang: string; behoud: string; geleKaarten?: boolean; periodeomzet?: number; jaarniveau?: number }[] = [
+  {
+    club: "Fast Growers",
+    bonusPerMaand: 500,
+    toegang: "Minimaal €7.500 groei in periodeomzet ten opzichte van drie meetellende periodes eerder.",
+    behoud: "Onder €7.500 groei krijg je een gele kaart. Bij twee gele kaarten stoppen je deelname aan de Fast Growers Club en de bijbehorende bonus. Bij herstel van de norm kun je terugkeren.",
+    geleKaarten: true,
+  },
+  { club: "HPC 7,5 Ton", bonusPerMaand: 1000, toegang: "Minimaal €57.692 periodeomzet (jaarniveau €750.000).", behoud: BEHOUD_TON_MILLION, periodeomzet: 57_692, jaarniveau: 750_000 },
+  { club: "HPC Million", bonusPerMaand: 2000, toegang: "Minimaal €76.923 periodeomzet (jaarniveau €1.000.000).", behoud: BEHOUD_TON_MILLION, periodeomzet: 76_923, jaarniveau: 1_000_000 },
 ];
+
+export const HOUDING_EN_GEDRAG =
+  "Het management beoordeelt ook ondernemerschap, assertiviteit en de inzet om het meeste uit je werk te halen. Bij onvoldoende houding of gedrag kan het management het lidmaatschap en de bijbehorende clubbonus beëindigen. Dit geldt voor alle drie de HPC-clubs.";
 
 export const BOKALEN: { naam: string; prijs: number; waarop: string; ondergrens: string; periodes: string }[] = [
   {

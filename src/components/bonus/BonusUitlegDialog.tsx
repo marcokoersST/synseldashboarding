@@ -28,6 +28,7 @@ import {
   BOKALEN,
   BONUS_SECTIES,
   BRON,
+  HOUDING_EN_GEDRAG,
   HPC_CLUBS,
   OMZETBONUS_KALENDER,
   OMZETBONUS_STAFFEL,
@@ -56,6 +57,9 @@ const ICONEN: Record<BonusSectieId, LucideIcon> = {
   bokalen: Trophy,
   verzuim: HeartPulse,
 };
+
+// Tailwind moet de klassen letterlijk zien, dus geen opgebouwde strings
+const FEITEN_KOLOMMEN: Record<number, string> = { 1: "", 2: "sm:grid-cols-2", 3: "sm:grid-cols-3", 4: "sm:grid-cols-2 lg:grid-cols-4" };
 
 /** Info-knop met popup die per bonus de spelregels uitlegt. De tekst blijft Nederlands (bron is een Nederlands beleidsdocument). */
 export function BonusUitlegDialog() {
@@ -91,59 +95,64 @@ export function BonusUitlegDialog() {
       <DialogContent
         data-no-translate="true"
         onKeyDown={onKeyDown}
-        className="flex h-[min(88vh,780px)] max-w-5xl flex-col gap-0 overflow-hidden p-0"
+        className="flex h-[min(96vh,760px)] max-w-[min(1280px,calc(100vw-2rem))] flex-col gap-0 overflow-hidden p-0"
       >
-        <DialogHeader className="border-b border-border px-5 py-4 pr-12 text-left">
-          <DialogTitle className="flex items-center gap-2 text-lg">
-            <Info className="h-5 w-5 text-primary" />
-            Bonusstructuur kort uitgelegd
-          </DialogTitle>
-          <DialogDescription className="text-xs">{BRON}</DialogDescription>
-        </DialogHeader>
-
         <Tabs
           value={actief}
           onValueChange={(v) => setActief(v as BonusSectieId)}
           orientation="vertical"
           className="flex min-h-0 flex-1 flex-col sm:flex-row"
         >
-          <TabsList ref={menuRef} className="flex h-auto w-full shrink-0 justify-start gap-1 overflow-x-auto rounded-none border-b border-border bg-muted/40 p-2 sm:w-60 sm:flex-col sm:items-stretch sm:overflow-y-auto sm:overflow-x-hidden sm:border-b-0 sm:border-r">
-            {BONUS_SECTIES.map((s) => {
-              const Icoon = ICONEN[s.id];
-              return (
-                <TabsTrigger
-                  key={s.id}
-                  value={s.id}
-                  className="group shrink-0 justify-start gap-2.5 rounded-md px-2.5 py-2 text-left hover:bg-background/70 hover:text-foreground sm:whitespace-normal"
-                >
-                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-border bg-background text-primary group-data-[state=active]:border-primary group-data-[state=active]:bg-primary group-data-[state=active]:text-primary-foreground">
-                    <Icoon className="h-4 w-4" />
-                  </span>
-                  <span className="min-w-0">
-                    <span className="block text-sm font-medium leading-tight">{s.titel}</span>
-                    <span className="hidden text-[11px] font-normal leading-snug text-muted-foreground sm:block">{s.kort}</span>
-                  </span>
-                </TabsTrigger>
-              );
-            })}
-          </TabsList>
+          {/* Zijmenu met de titel erboven, zodat de inhoud de volle hoogte krijgt */}
+          <div className="flex min-h-0 shrink-0 flex-col border-b border-border bg-muted/40 sm:w-60 sm:border-b-0 sm:border-r">
+            <DialogHeader className="space-y-1 px-4 pb-1 pr-12 pt-4 text-left sm:pr-4">
+              <DialogTitle className="flex items-start gap-2 text-base leading-snug">
+                <Info className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+                Bonusstructuur kort uitgelegd
+              </DialogTitle>
+              <DialogDescription className="text-[11px] leading-snug">{BRON}</DialogDescription>
+            </DialogHeader>
+            <TabsList
+              ref={menuRef}
+              className="flex h-auto w-full justify-start gap-1 overflow-x-auto rounded-none bg-transparent p-2 sm:min-h-0 sm:flex-1 sm:flex-col sm:items-stretch sm:overflow-y-auto sm:overflow-x-hidden"
+            >
+              {BONUS_SECTIES.map((s) => {
+                const Icoon = ICONEN[s.id];
+                return (
+                  <TabsTrigger
+                    key={s.id}
+                    value={s.id}
+                    className="group shrink-0 justify-start gap-2.5 rounded-md px-2.5 py-2 text-left hover:bg-background/70 hover:text-foreground sm:whitespace-normal"
+                  >
+                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-border bg-background text-primary group-data-[state=active]:border-primary group-data-[state=active]:bg-primary group-data-[state=active]:text-primary-foreground">
+                      <Icoon className="h-4 w-4" />
+                    </span>
+                    <span className="min-w-0">
+                      <span className="block text-sm font-medium leading-tight">{s.titel}</span>
+                      <span className="hidden text-[11px] font-normal leading-snug text-muted-foreground sm:block">{s.kort}</span>
+                    </span>
+                  </TabsTrigger>
+                );
+              })}
+            </TabsList>
+          </div>
 
           <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-            <div ref={scrollRef} className="min-h-0 flex-1 overflow-y-auto px-5 py-5 sm:px-6">
+            <div ref={scrollRef} className="min-h-0 flex-1 overflow-y-auto px-5 py-3 sm:px-6">
               {BONUS_SECTIES.map((s) => (
-                <TabsContent key={s.id} value={s.id} className="mt-0 space-y-6 focus-visible:ring-0 focus-visible:ring-offset-0">
+                <TabsContent key={s.id} value={s.id} className="mt-0 space-y-3.5 focus-visible:ring-0 focus-visible:ring-offset-0">
                   <SectieKop sectie={s} />
                   <SectieInhoud id={s.id} onKies={setActief} />
                 </TabsContent>
               ))}
             </div>
 
-            <div className="flex items-center justify-between gap-2 border-t border-border bg-muted/30 px-3 py-2">
-              <Button variant="ghost" size="sm" className="gap-1" disabled={!vorige} onClick={() => vorige && setActief(vorige.id)}>
+            <div className="flex items-center justify-between gap-2 border-t border-border bg-muted/30 px-3 py-1.5">
+              <Button variant="ghost" size="sm" className="h-8 gap-1" disabled={!vorige} onClick={() => vorige && setActief(vorige.id)}>
                 <ChevronLeft className="h-4 w-4" />
                 <span className="max-w-[9rem] truncate">{vorige ? vorige.titel : "Vorige"}</span>
               </Button>
-              <span className="flex items-center gap-1.5 text-xs tabular-nums text-muted-foreground">
+              <span className="flex shrink-0 items-center gap-1.5 whitespace-nowrap text-xs tabular-nums text-muted-foreground">
                 {idx + 1} / {BONUS_SECTIES.length}
                 <span className="hidden items-center gap-1 sm:inline-flex">
                   <span className="mx-1">·</span>
@@ -152,7 +161,7 @@ export function BonusUitlegDialog() {
                   om te bladeren
                 </span>
               </span>
-              <Button variant="ghost" size="sm" className="gap-1" disabled={!volgende} onClick={() => volgende && setActief(volgende.id)}>
+              <Button variant="ghost" size="sm" className="h-8 gap-1" disabled={!volgende} onClick={() => volgende && setActief(volgende.id)}>
                 <span className="max-w-[9rem] truncate">{volgende ? volgende.titel : "Volgende"}</span>
                 <ChevronRight className="h-4 w-4" />
               </Button>
@@ -167,36 +176,24 @@ export function BonusUitlegDialog() {
 function SectieKop({ sectie }: { sectie: BonusSectie }) {
   const Icoon = ICONEN[sectie.id];
   return (
-    <div className="space-y-4">
-      <div className="flex items-start gap-3">
-        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+    <div className="space-y-2.5">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 pr-8">
+        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
           <Icoon className="h-5 w-5" />
         </span>
-        <div className="min-w-0 flex-1">
-          <h3 className="text-lg font-semibold leading-tight text-foreground">{sectie.titel}</h3>
-          {(sectie.kolommen.length > 0 || sectie.kolomNotitie) && (
-            <div className="mt-1.5 flex flex-wrap gap-1.5">
-              {sectie.kolommen.map((k) => (
-                <Badge key={k} variant="secondary" className="font-normal">In tabel: {k}</Badge>
-              ))}
-              {sectie.kolomNotitie && <Badge variant="outline" className="font-normal text-muted-foreground">{sectie.kolomNotitie}</Badge>}
-            </div>
-          )}
-        </div>
+        <h3 className="text-lg font-semibold leading-tight text-foreground">{sectie.titel}</h3>
+        {sectie.kolommen.map((k) => (
+          <Badge key={k} variant="secondary" className="font-normal">In tabel: {k}</Badge>
+        ))}
+        {sectie.kolomNotitie && <Badge variant="outline" className="font-normal text-muted-foreground">{sectie.kolomNotitie}</Badge>}
       </div>
       <p className="text-sm leading-relaxed text-foreground/90">{sectie.samenvatting}</p>
       {sectie.feiten.length > 0 && (
-        <div className="grid gap-2 sm:grid-cols-2">
-          {sectie.feiten.map((f, i) => (
-            <div
-              key={f.label}
-              className={cn(
-                "rounded-lg border border-border bg-muted/30 px-3 py-2.5",
-                sectie.feiten.length % 2 === 1 && i === sectie.feiten.length - 1 && "sm:col-span-2",
-              )}
-            >
+        <div className={cn("grid gap-2", FEITEN_KOLOMMEN[sectie.feiten.length])}>
+          {sectie.feiten.map((f) => (
+            <div key={f.label} className="rounded-lg border border-border bg-muted/30 px-3 py-2">
               <div className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">{f.label}</div>
-              <div className="mt-0.5 text-sm font-medium text-foreground">{f.waarde}</div>
+              <div className="mt-0.5 text-sm font-medium leading-snug text-foreground">{f.waarde}</div>
             </div>
           ))}
         </div>
@@ -226,7 +223,7 @@ function SectieInhoud({ id, onKies }: { id: BonusSectieId; onKies: (id: BonusSec
     case "targetbonus":
       return (
         <Blok titel="Staffel">
-          <Tabel kop={["Omzet per dienstjaar", "Targetbonus per dienstjaar"]} rechts={[1]} rijen={TARGETBONUS_STAFFEL.map(([o, b]) => [eur(o), eur(b)])} />
+          <GesplitsteStaffel kop={["Omzet per dienstjaar", "Targetbonus per dienstjaar"]} rijen={TARGETBONUS_STAFFEL} />
         </Blok>
       );
     case "omzetbonus":
@@ -245,31 +242,8 @@ function SectieInhoud({ id, onKies }: { id: BonusSectieId; onKies: (id: BonusSec
 function Overzicht({ onKies }: { onKies: (id: BonusSectieId) => void }) {
   return (
     <>
-      <Blok titel="Een jaar: dertien periodes van vier weken">
-        <div className="flex flex-wrap gap-1.5">
-          {Array.from({ length: 13 }, (_, i) => i + 1).map((p) => {
-            const vakantie = VAKANTIEPERIODES.includes(p);
-            return (
-              <span
-                key={p}
-                className={cn(
-                  "flex h-8 w-10 items-center justify-center rounded-md border text-xs font-semibold tabular-nums",
-                  vakantie ? "border-amber-300 bg-amber-100 text-amber-900 dark:border-amber-700 dark:bg-amber-950 dark:text-amber-200" : "border-border bg-background text-foreground",
-                )}
-              >
-                P{p}
-              </span>
-            );
-          })}
-        </div>
-        <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
-          <span className="inline-block h-3 w-3 rounded-sm border border-amber-300 bg-amber-100 dark:border-amber-700 dark:bg-amber-950" />
-          Vakantieperiode (P1, P8, P9 en P13). Wat dit per bonus betekent, staat bij de bonus zelf.
-        </p>
-      </Blok>
-
       <Blok titel="Kies een bonus voor de uitleg">
-        <div className="grid gap-2 sm:grid-cols-2">
+        <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
           {BONUS_SECTIES.filter((s) => s.id !== "overzicht").map((s) => {
             const Icoon = ICONEN[s.id];
             return (
@@ -277,14 +251,14 @@ function Overzicht({ onKies }: { onKies: (id: BonusSectieId) => void }) {
                 key={s.id}
                 type="button"
                 onClick={() => onKies(s.id)}
-                className="group flex items-center gap-3 rounded-lg border border-border bg-card p-3 text-left transition-colors hover:border-primary/50 hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="group flex items-center gap-2.5 rounded-lg border border-border bg-card px-2.5 py-2 text-left transition-colors hover:border-primary/50 hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-primary/10 text-primary">
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-primary/10 text-primary">
                   <Icoon className="h-4 w-4" />
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block text-sm font-semibold text-foreground">{s.titel}</span>
-                  <span className="block text-xs text-muted-foreground">{s.kort}</span>
+                  <span className="block text-sm font-semibold leading-tight text-foreground">{s.titel}</span>
+                  <span className="block text-[11px] leading-snug text-muted-foreground">{s.kort}</span>
                 </span>
                 <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-primary" />
               </button>
@@ -293,44 +267,70 @@ function Overzicht({ onKies }: { onKies: (id: BonusSectieId) => void }) {
         </div>
       </Blok>
 
-      <Blok titel="Welke omzet telt mee?">
-        <div className="overflow-x-auto rounded-lg border border-border">
-          <table className="w-full text-sm">
-            <thead className="bg-muted/60">
-              <tr>
-                <th className="px-3 py-2 text-left text-xs font-semibold text-muted-foreground">Bonus</th>
-                {OMZETSOORTEN.map((o) => (
-                  <th key={o} className="px-3 py-2 text-center text-xs font-semibold text-muted-foreground">{o}</th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {OMZET_TELT_MEE.map((r) => (
-                <tr key={r.bonus} className="border-t border-border">
-                  <td className="px-3 py-1.5">
-                    <button type="button" onClick={() => onKies(r.sectie)} className="font-medium text-foreground underline-offset-2 hover:text-primary hover:underline">
-                      {r.bonus}
-                    </button>
-                  </td>
-                  {r.telt.map((t, i) => (
-                    <td key={i} className="px-3 py-1.5 text-center"><TeltMeeIcoon telt={t} /></td>
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+        <Blok titel="Welke omzet telt mee?">
+          <div className="overflow-x-auto rounded-lg border border-border">
+            <table className="w-full text-sm">
+              <thead className="bg-muted/60">
+                <tr>
+                  <th className="px-3 py-1.5 text-left text-[11px] font-semibold text-muted-foreground">Bonus</th>
+                  {OMZETSOORTEN.map((o) => (
+                    <th key={o} className="px-2 py-1.5 text-center text-[11px] font-semibold text-muted-foreground">{o}</th>
                   ))}
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-        <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
-          <span className="inline-flex items-center gap-1"><TeltMeeIcoon telt="ja" /> telt mee</span>
-          <span className="inline-flex items-center gap-1"><TeltMeeIcoon telt="vervroegd" /> alleen vervroegde overnames</span>
-          <span className="inline-flex items-center gap-1"><TeltMeeIcoon telt="nee" /> telt niet mee</span>
-          <span className="inline-flex items-center gap-1"><TeltMeeIcoon telt="onbekend" /> niet genoemd</span>
-        </p>
-      </Blok>
+              </thead>
+              <tbody>
+                {OMZET_TELT_MEE.map((r) => (
+                  <tr key={r.bonus} className="border-t border-border">
+                    <td className="px-3 py-1">
+                      <button type="button" onClick={() => onKies(r.sectie)} className="text-left font-medium text-foreground underline-offset-2 hover:text-primary hover:underline">
+                        {r.bonus}
+                      </button>
+                    </td>
+                    {r.telt.map((t, i) => (
+                      <td key={i} className="px-2 py-1 text-center"><TeltMeeIcoon telt={t} /></td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-muted-foreground">
+            <span className="inline-flex items-center gap-1"><TeltMeeIcoon telt="ja" /> telt mee</span>
+            <span className="inline-flex items-center gap-1"><TeltMeeIcoon telt="vervroegd" /> alleen vervroegde overnames</span>
+            <span className="inline-flex items-center gap-1"><TeltMeeIcoon telt="nee" /> telt niet mee</span>
+            <span className="inline-flex items-center gap-1"><TeltMeeIcoon telt="onbekend" /> niet genoemd</span>
+          </p>
+        </Blok>
 
-      <div className="flex items-start gap-2.5 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-800 dark:bg-amber-950/50 dark:text-amber-200">
-        <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
-        <span>{OPZEGGEN_REGEL}</span>
+        <div className="space-y-4">
+          <Blok titel="Een jaar: dertien periodes van vier weken">
+            <div className="flex flex-wrap gap-1.5">
+              {Array.from({ length: 13 }, (_, i) => i + 1).map((p) => {
+                const vakantie = VAKANTIEPERIODES.includes(p);
+                return (
+                  <span
+                    key={p}
+                    className={cn(
+                      "flex h-7 w-10 items-center justify-center rounded-md border text-xs font-semibold tabular-nums",
+                      vakantie ? "border-amber-300 bg-amber-100 text-amber-900 dark:border-amber-700 dark:bg-amber-950 dark:text-amber-200" : "border-border bg-background text-foreground",
+                    )}
+                  >
+                    P{p}
+                  </span>
+                );
+              })}
+            </div>
+            <p className="flex items-start gap-1.5 text-[11px] text-muted-foreground">
+              <span className="mt-0.5 inline-block h-3 w-3 shrink-0 rounded-sm border border-amber-300 bg-amber-100 dark:border-amber-700 dark:bg-amber-950" />
+              Vakantieperiode (P1, P8, P9 en P13). Wat dit per bonus betekent, staat bij de bonus zelf.
+            </p>
+          </Blok>
+          <div className="flex items-start gap-2.5 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-800 dark:bg-amber-950/50 dark:text-amber-200">
+            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
+            <span>{OPZEGGEN_REGEL}</span>
+          </div>
+        </div>
       </div>
     </>
   );
@@ -350,27 +350,22 @@ function TeltMeeIcoon({ telt }: { telt: TeltMee }) {
 }
 
 function Omzetbonus() {
-  const helft = Math.ceil(OMZETBONUS_STAFFEL.length / 2);
-  const kop = ["Omzet in de referentieperiode", "Omzetbonus"];
   return (
-    <>
-      <Blok titel="Staffel">
-        <div className="grid gap-3 md:grid-cols-2">
-          <Tabel kop={kop} rechts={[1]} rijen={OMZETBONUS_STAFFEL.slice(0, helft).map(([o, b]) => [eur(o), eur(b)])} />
-          <Tabel kop={kop} rechts={[1]} rijen={OMZETBONUS_STAFFEL.slice(helft).map(([o, b]) => [eur(o), eur(b)])} />
-        </div>
+    <div className="grid gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+      <Blok titel="Staffel" uitleg="Omzet in de referentieperiode en de omzetbonus die daarbij hoort.">
+        <GesplitsteStaffel kop={["Omzet", "Omzetbonus"]} rijen={OMZETBONUS_STAFFEL} />
       </Blok>
       <Blok titel="Uitbetalingskalender" uitleg="Per uitbetalingsmaand de referentieperiode.">
-        <div className="grid grid-cols-3 gap-1.5 sm:grid-cols-4 lg:grid-cols-6">
+        <div className="grid grid-cols-3 gap-1.5 sm:grid-cols-4 lg:grid-cols-3">
           {OMZETBONUS_KALENDER.map(([maand, p]) => (
-            <div key={maand} className="rounded-md border border-border px-2.5 py-1.5">
+            <div key={maand} className="rounded-md border border-border px-2.5 py-1">
               <div className="text-[11px] text-muted-foreground">{maand}</div>
               <div className="text-sm font-semibold tabular-nums text-foreground">P{p}</div>
             </div>
           ))}
         </div>
       </Blok>
-    </>
+    </div>
   );
 }
 
@@ -378,23 +373,40 @@ function Rollingforecast() {
   return (
     <>
       <Blok titel="RF-stappen">
-        <Tabel kop={["RF-jaarniveau", "Benodigde gemiddelde periodeomzet"]} rechts={[1]} rijen={RF_STAPPEN.map(([j, p]) => [eur(j), eur(p)])} />
+        <div className="overflow-x-auto rounded-lg border border-border">
+          <table className="w-full text-sm">
+            <tbody>
+              <tr className="bg-muted/60">
+                <th className="whitespace-nowrap px-3 py-1.5 text-left text-xs font-semibold text-muted-foreground">RF-jaarniveau</th>
+                {RF_STAPPEN.map(([jaar]) => (
+                  <td key={jaar} className="whitespace-nowrap px-3 py-1.5 text-right font-semibold tabular-nums text-foreground">{eur(jaar)}</td>
+                ))}
+              </tr>
+              <tr className="border-t border-border">
+                <th className="whitespace-nowrap px-3 py-1.5 text-left text-xs font-semibold text-muted-foreground">Benodigde gemiddelde periodeomzet</th>
+                {RF_STAPPEN.map(([jaar, periode]) => (
+                  <td key={jaar} className="whitespace-nowrap px-3 py-1.5 text-right tabular-nums text-foreground">{eur(periode)}</td>
+                ))}
+              </tr>
+            </tbody>
+          </table>
+        </div>
       </Blok>
       <Blok titel="Zo werkt het">
-        <ol className="space-y-0">
+        <ol className="grid gap-2 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)_minmax(0,1fr)]">
           <Stap nr={1} titel="Bonusladder">
             <Lijst items={["Haal je een RF-stap? Dan krijg je €500 bruto per maand extra.", "Elke stap hoger betekent opnieuw €500 bruto per maand extra."]} />
           </Stap>
           <Stap nr={2} titel="Lock-in (minimaal drie maanden)">
             <Lijst items={["Haal je een stap? Dan houd je de bonus minimaal drie maanden, onder de onderstaande voorwaarden."]} />
-            <div className="mt-2 rounded-lg border border-border bg-muted/30 p-3">
+            <div className="mt-2 rounded-md bg-muted/50 p-2.5">
               <div className="text-xs font-semibold text-foreground">Voorwaarden om de bonus te houden</div>
-              <div className="mb-1 text-xs text-muted-foreground">Binnen die drie maanden moet je:</div>
+              <div className="mb-1 text-[11px] text-muted-foreground">Binnen die drie maanden moet je:</div>
               <Lijst items={["Gemiddeld twintig gesprekken gepland hebben per periode.", "Minimaal zes geplaatste kandidaten hebben in drie periodes."]} />
-              <p className="mt-2 text-sm font-semibold text-destructive">Niet gehaald? Dan stopt de bonus direct.</p>
+              <p className="mt-1.5 text-sm font-semibold text-destructive">Niet gehaald? Dan stopt de bonus direct.</p>
             </div>
           </Stap>
-          <Stap nr={3} titel="Na drie maanden: behoud of terugval" laatste>
+          <Stap nr={3} titel="Na drie maanden: behoud of terugval">
             <Lijst
               items={[
                 "We blijven telkens kijken naar je laatste drie meetellende periodes.",
@@ -416,34 +428,29 @@ function Hpc() {
         <div className="grid gap-2 md:grid-cols-3">
           {HPC_CLUBS.map((c) => (
             <div key={c.club} className="flex flex-col rounded-lg border border-border p-3">
-              <div className="text-sm font-semibold text-foreground">{c.club}</div>
-              <div className="mt-1 text-xl font-bold tabular-nums text-primary">
-                {eur(c.bonusPerMaand)}
-                <span className="ml-1 text-xs font-normal text-muted-foreground">per maand</span>
+              <div className="flex items-baseline justify-between gap-2">
+                <span className="text-sm font-semibold text-foreground">{c.club}</span>
+                <span className="whitespace-nowrap text-lg font-bold tabular-nums text-primary">
+                  {eur(c.bonusPerMaand)}
+                  <span className="ml-1 text-[11px] font-normal text-muted-foreground">p/m</span>
+                </span>
               </div>
-              <div className="mt-2 text-xs leading-relaxed text-muted-foreground">{c.toegang}</div>
+              <KleinKopje>Toegang</KleinKopje>
+              <p className="text-xs leading-relaxed text-foreground/90">{c.toegang}</p>
+              <KleinKopje>Behoud</KleinKopje>
+              <p className="text-xs leading-relaxed text-foreground/90">{c.behoud}</p>
+              {c.geleKaarten && (
+                <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-muted-foreground">
+                  <span className="inline-flex items-center gap-1"><GeleKaart /> 1 kaart</span>
+                  <span className="inline-flex items-center gap-1"><GeleKaart /><GeleKaart /> 2 kaarten: stop</span>
+                  <span>In de tabel staan ze vóór het HPC/FG-bedrag.</span>
+                </div>
+              )}
             </div>
           ))}
         </div>
       </Blok>
-      <Blok titel="Behoud en gedrag">
-        <div className="space-y-2">
-          <Regel titel="Behoud 7,5 Ton en Million">
-            Houd de omzetgrens vast en heb minimaal zes geplaatste kandidaten in de laatste drie niet-vakantieperiodes.
-          </Regel>
-          <Regel titel="Fast Growers: gele kaarten">
-            Onder €7.500 groei krijg je een gele kaart. Bij twee gele kaarten stoppen je deelname aan de Fast Growers Club en de bijbehorende bonus. Bij herstel van de norm kun je terugkeren.
-            <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-muted-foreground">
-              <span className="inline-flex items-center gap-1.5"><GeleKaart /> 1 gele kaart</span>
-              <span className="inline-flex items-center gap-1.5"><GeleKaart /><GeleKaart /> 2 gele kaarten: deelname en bonus stoppen</span>
-            </div>
-            <p className="mt-1.5 text-xs text-muted-foreground">In de tabel staat elke gele kaart als geel kaartje vóór het bedrag in de kolom HPC/FG.</p>
-          </Regel>
-          <Regel titel="Houding en gedrag">
-            Het management beoordeelt ook ondernemerschap, assertiviteit en de inzet om het meeste uit je werk te halen. Bij onvoldoende houding of gedrag kan het management het lidmaatschap en de bijbehorende clubbonus beëindigen. Dit geldt voor alle drie de HPC-clubs.
-          </Regel>
-        </div>
-      </Blok>
+      <Regel titel="Houding en gedrag">{HOUDING_EN_GEDRAG}</Regel>
     </>
   );
 }
@@ -451,25 +458,25 @@ function Hpc() {
 function Bokalen() {
   return (
     <Blok titel="De vier bokalen">
-      <div className="grid gap-2 md:grid-cols-2">
+      <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
         {BOKALEN.map((b) => (
-          <div key={b.naam} className="rounded-lg border border-border p-3">
-            <div className="flex items-center justify-between gap-2">
-              <span className="flex items-center gap-2 text-sm font-semibold text-foreground">
-                <Trophy className="h-4 w-4 text-amber-500" />
+          <div key={b.naam} className="flex flex-col rounded-lg border border-border p-3">
+            <div className="flex items-start justify-between gap-2">
+              <span className="flex items-center gap-1.5 text-sm font-semibold leading-tight text-foreground">
+                <Trophy className="h-4 w-4 shrink-0 text-amber-500" />
                 {b.naam}
               </span>
               <Badge className="tabular-nums">{eur(b.prijs)}</Badge>
             </div>
-            <p className="mt-2 text-sm text-foreground/90">{b.waarop}</p>
-            <dl className="mt-2 grid grid-cols-2 gap-2 text-xs">
-              <div className="rounded-md bg-muted/40 px-2 py-1.5">
+            <p className="mt-2 flex-1 text-sm text-foreground/90">{b.waarop}</p>
+            <dl className="mt-2 space-y-1 text-xs">
+              <div className="flex justify-between gap-2 rounded-md bg-muted/40 px-2 py-1">
                 <dt className="text-muted-foreground">Ondergrens</dt>
-                <dd className="font-medium text-foreground">{b.ondergrens}</dd>
+                <dd className="text-right font-medium text-foreground">{b.ondergrens}</dd>
               </div>
-              <div className="rounded-md bg-muted/40 px-2 py-1.5">
-                <dt className="text-muted-foreground">Welke periodes?</dt>
-                <dd className="font-medium text-foreground">{b.periodes}</dd>
+              <div className="flex justify-between gap-2 rounded-md bg-muted/40 px-2 py-1">
+                <dt className="text-muted-foreground">Periodes</dt>
+                <dd className="text-right font-medium text-foreground">{b.periodes}</dd>
               </div>
             </dl>
           </div>
@@ -481,13 +488,25 @@ function Bokalen() {
 
 function Blok({ titel, uitleg, children }: { titel: string; uitleg?: string; children: ReactNode }) {
   return (
-    <section className="space-y-2">
+    <section className="space-y-1.5">
       <div>
         <h4 className="text-sm font-semibold text-foreground">{titel}</h4>
-        {uitleg && <p className="text-xs text-muted-foreground">{uitleg}</p>}
+        {uitleg && <p className="text-[11px] text-muted-foreground">{uitleg}</p>}
       </div>
       {children}
     </section>
+  );
+}
+
+/** Staffel in twee tabellen naast elkaar, zodat hij half zo hoog wordt */
+function GesplitsteStaffel({ kop, rijen }: { kop: string[]; rijen: [number, number][] }) {
+  const helft = Math.ceil(rijen.length / 2);
+  return (
+    <div className="grid gap-2 sm:grid-cols-2">
+      {[rijen.slice(0, helft), rijen.slice(helft)].map((deel, i) => (
+        <Tabel key={i} kop={kop} rechts={[1]} rijen={deel.map(([o, b]) => [eur(o), eur(b)])} />
+      ))}
+    </div>
   );
 }
 
@@ -498,7 +517,7 @@ function Tabel({ kop, rijen, rechts = [] }: { kop: string[]; rijen: ReactNode[][
         <thead className="bg-muted/60">
           <tr>
             {kop.map((k, i) => (
-              <th key={k} className={cn("px-3 py-2 text-xs font-semibold text-muted-foreground", rechts.includes(i) ? "text-right" : "text-left")}>{k}</th>
+              <th key={k} className={cn("px-3 py-1.5 text-xs font-semibold text-muted-foreground", rechts.includes(i) ? "text-right" : "text-left")}>{k}</th>
             ))}
           </tr>
         </thead>
@@ -506,7 +525,7 @@ function Tabel({ kop, rijen, rechts = [] }: { kop: string[]; rijen: ReactNode[][
           {rijen.map((rij, ri) => (
             <tr key={ri} className="border-t border-border">
               {rij.map((cel, ci) => (
-                <td key={ci} className={cn("px-3 py-1.5 tabular-nums text-foreground", rechts.includes(ci) && "text-right")}>{cel}</td>
+                <td key={ci} className={cn("px-3 py-1 tabular-nums text-foreground", rechts.includes(ci) && "text-right")}>{cel}</td>
               ))}
             </tr>
           ))}
@@ -516,15 +535,14 @@ function Tabel({ kop, rijen, rechts = [] }: { kop: string[]; rijen: ReactNode[][
   );
 }
 
-function Stap({ nr, titel, laatste, children }: { nr: number; titel: string; laatste?: boolean; children: ReactNode }) {
+function Stap({ nr, titel, children }: { nr: number; titel: string; children: ReactNode }) {
   return (
-    <li className="relative flex gap-3 pb-4">
-      {!laatste && <span aria-hidden className="absolute left-[13px] top-7 h-[calc(100%-1.75rem)] w-px bg-border" />}
-      <span className="z-10 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground">{nr}</span>
-      <div className="min-w-0 flex-1 pt-0.5">
-        <div className="text-sm font-semibold text-foreground">{titel}</div>
-        <div className="mt-1">{children}</div>
+    <li className="rounded-lg border border-border p-3">
+      <div className="flex items-center gap-2">
+        <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground">{nr}</span>
+        <span className="text-sm font-semibold leading-tight text-foreground">{titel}</span>
       </div>
+      <div className="mt-2">{children}</div>
     </li>
   );
 }
@@ -539,11 +557,15 @@ function Lijst({ items }: { items: string[] }) {
 
 function Regel({ titel, children }: { titel: string; children: ReactNode }) {
   return (
-    <div className="rounded-lg border border-border p-3">
+    <div className="rounded-lg border border-border px-3 py-2.5">
       <div className="text-sm font-semibold text-foreground">{titel}</div>
-      <div className="mt-1 text-sm leading-relaxed text-foreground/90">{children}</div>
+      <div className="mt-0.5 text-sm leading-relaxed text-foreground/90">{children}</div>
     </div>
   );
+}
+
+function KleinKopje({ children }: { children: ReactNode }) {
+  return <div className="mt-2 text-[11px] font-medium uppercase tracking-wide text-muted-foreground">{children}</div>;
 }
 
 function Toets({ children }: { children: ReactNode }) {
