@@ -23,6 +23,7 @@
 - [x] Bonus Tabel: klikbare rijen met consultant-detailscherm en Omzet W&S
 - [x] Bonus Tabel: knop "Uitleg bonussen" met popup per bonussoort (overzicht, salarishuis, targetbonus, omzetbonus, rollingforecastbonus, HPC-clubs, bokalen, verzuimbonus), zijmenu + vorige/volgende + pijltjestoetsen; inhoud uit "Bonusstructuur kort uitgelegd" (4 dec 2026) in src/data/bonusUitleg.ts, blijft Nederlands
 - [x] Bonus Tabel: uitleg-popup zonder scrollen vanaf 1280×720 (titel in het zijmenu, popup tot 1280 px breed, staffels gesplitst, stappen/clubs/bokalen naast elkaar); onder 1280 px breed of op mobiel mag er nog gescrold worden
+- [x] Bonus Tabel: uitleg-popup legt bij de uitbetalingskalender van de omzetbonus uit waarom uitbetaling ca. twee maanden na de periode valt (facturen nog niet allemaal verwerkt, omzet kan weken later nog wijzigen)
 - [x] Omzet dashboard - vernieuwde versie (Concepts): kopie van het Omzetdashboard met uitsplitsing per type omzet, statusfilter en twee vergelijkingspanelen
 - [x] Omzet dashboard - vernieuwde versie: jaarkeuze werkt door in rijen, uitsplitsing per type en totalen; standaard het jaar van vandaag
 - [x] Omzet dashboard - vernieuwde versie: klikbare consultantrijen met detailscherm (omzet per type + gestapelde staafdiagram van de afgelopen 13 periodes), standaard alleen actieve consultants, vertalingen aangevuld

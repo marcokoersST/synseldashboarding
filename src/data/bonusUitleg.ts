@@ -191,6 +191,13 @@ export const OMZETBONUS_KALENDER: [string, number][] = [
   ["December", 10],
 ];
 
+/** Toelichting (aangeleverd door Synsel, niet uit de PDF) op de vertraging tussen periode en uitbetaling */
+export const OMZETBONUS_VERTRAGING = {
+  titel: "Waarom twee maanden later?",
+  tekst:
+    "Niet alle facturen van een periode zijn direct verwerkt. Omzetgegevens kunnen ook weken na afloop van de periode nog worden aangepast of aangevuld. Daarom wordt de omzetbonus over een periode steeds ongeveer twee maanden later uitbetaald.",
+};
+
 /** [RF-jaarniveau, benodigde gemiddelde periodeomzet] */
 export const RF_STAPPEN: [number, number][] = [
   [500_000, 38_462],

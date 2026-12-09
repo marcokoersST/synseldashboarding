@@ -6,6 +6,7 @@ import {
   Check,
   ChevronLeft,
   ChevronRight,
+  Clock,
   Coins,
   Crown,
   HeartPulse,
@@ -32,6 +33,7 @@ import {
   HPC_CLUBS,
   OMZETBONUS_KALENDER,
   OMZETBONUS_STAFFEL,
+  OMZETBONUS_VERTRAGING,
   OMZETSOORTEN,
   OMZET_TELT_MEE,
   OPZEGGEN_REGEL,
@@ -363,6 +365,13 @@ function Omzetbonus() {
               <div className="text-sm font-semibold tabular-nums text-foreground">P{p}</div>
             </div>
           ))}
+        </div>
+        <div className="flex items-start gap-2 rounded-md border border-primary/30 bg-primary/5 p-2.5">
+          <Clock className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+          <div>
+            <div className="text-xs font-semibold text-foreground">{OMZETBONUS_VERTRAGING.titel}</div>
+            <p className="mt-0.5 text-xs leading-relaxed text-foreground/90">{OMZETBONUS_VERTRAGING.tekst}</p>
+          </div>
         </div>
       </Blok>
     </div>
