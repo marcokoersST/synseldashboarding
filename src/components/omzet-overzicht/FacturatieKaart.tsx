@@ -5,7 +5,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { cn } from "@/lib/utils";
 import {
   boekjaar, datumLabel, kandidatenInBereik, leesDatum, periodeBereik, periodeNummers, periodeVanDatum,
-  totaalGefactureerd, weekBereik, weekVanDatum, wekenInJaar, type Bereik, type OverzichtConsultant,
+  gefactureerdPerType, totaalGefactureerd, weekBereik, weekVanDatum, wekenInJaar, type Bereik, type OverzichtConsultant,
 } from "@/data/omzetOverzichtData";
 import { formatEuro } from "./formatEuro";
 import { OmzetTypenInfo } from "./OmzetTypenInfo";
@@ -45,6 +45,10 @@ export function FacturatieKaart({ consultant, vandaag = new Date() }: Facturatie
 
   const totaal = useMemo(
     () => (bereik ? totaalGefactureerd(consultant, bereik, leesDatum(dagKey)) : null),
+    [consultant, bereik, dagKey]
+  );
+  const perType = useMemo(
+    () => (bereik ? gefactureerdPerType(consultant, bereik, leesDatum(dagKey)) : null),
     [consultant, bereik, dagKey]
   );
   const rijen = useMemo(
@@ -122,7 +126,7 @@ export function FacturatieKaart({ consultant, vandaag = new Date() }: Facturatie
           ) : (
             <div className="text-xs text-muted-foreground">Kies een begin- en einddatum</div>
           )}
-          <OmzetTypenInfo className="basis-full" />
+          <OmzetTypenInfo className="basis-full pt-1" bedragen={perType} />
         </div>
 
         {bereik && (

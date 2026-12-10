@@ -4,7 +4,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
 import {
-  datumLabel, historischOverzicht, korteDatum, leesDatum, periodeNummers, periodeVanDatum, type OverzichtConsultant,
+  datumLabel, historischOverzicht, korteDatum, leesDatum, periodeNummers, periodeVanDatum, ytdPerType, type OverzichtConsultant,
 } from "@/data/omzetOverzichtData";
 import { formatEuro, formatEuroK } from "./formatEuro";
 import { OmzetTypenInfo } from "./OmzetTypenInfo";
@@ -73,6 +73,11 @@ export function HistorischKaart({ consultant, vandaag = new Date() }: Historisch
     [consultant, gekozenPeriode, dagKey]
   );
 
+  const perType = useMemo(
+    () => ytdPerType(consultant, gekozenPeriode, leesDatum(dagKey)),
+    [consultant, gekozenPeriode, dagKey]
+  );
+
   const maxWaarde = Math.max(
     0,
     ...overzicht.punten.flatMap((p) => [p.werkelijk, p.geprojecteerd, p.best, p.bestGeprojecteerd].map((v) => v ?? 0))
@@ -109,7 +114,7 @@ export function HistorischKaart({ consultant, vandaag = new Date() }: Historisch
           <div className="text-xs text-muted-foreground">
             <span>Startdatum:</span> {korteDatum(consultant.startdatum)}
           </div>
-          <OmzetTypenInfo className="mt-1.5" />
+          <OmzetTypenInfo className="mt-2" bedragen={perType} />
         </div>
 
         <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-1 text-[11px] text-muted-foreground">

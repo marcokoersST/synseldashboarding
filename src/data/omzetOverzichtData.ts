@@ -386,6 +386,15 @@ export function totaalGefactureerd(c: OverzichtConsultant, bereik: Bereik, vanda
   return facturen(c, vandaag).reduce((som, f) => (binnen(f.factuurdatum, bereik) ? som + f.bedrag : som), 0);
 }
 
+/** Totaal gefactureerd in het bereik, uitgesplitst per type omzet; de som is gelijk aan totaalGefactureerd */
+export function gefactureerdPerType(c: OverzichtConsultant, bereik: Bereik, vandaag = new Date()): Record<OmzetType, number> {
+  const rij = legeTypes();
+  facturen(c, vandaag).forEach((f) => {
+    if (binnen(f.factuurdatum, bereik)) rij[f.type] += f.bedrag;
+  });
+  return rij;
+}
+
 /** Kandidaten met een plaatsing die (deels) in het bereik valt, hoogste potentiële marge eerst */
 export function kandidatenInBereik(c: OverzichtConsultant, bereik: Bereik, vandaag = new Date()): KandidaatRij[] {
   const van = startOfDay(bereik.van);
@@ -415,6 +424,18 @@ function omzetPerPeriodeEnType(c: OverzichtConsultant, vandaag: Date): Map<strin
   });
   perTypeCache.set(sleutel, perPeriode);
   return perPeriode;
+}
+
+/** YTD omzet t/m de gekozen periode (P1 t/m Pn van het lopende ISO-jaar), uitgesplitst per type omzet */
+export function ytdPerType(c: OverzichtConsultant, totEnMetPeriode: number, vandaag = new Date()): Record<OmzetType, number> {
+  const jaar = boekjaar(vandaag);
+  const perPeriode = omzetPerPeriodeEnType(c, vandaag);
+  const rij = legeTypes();
+  for (let p = 1; p <= totEnMetPeriode; p++) {
+    const periode = perPeriode.get(`${jaar}-${p}`);
+    if (periode) alleOmzetTypes.forEach((t) => { rij[t] += periode[t]; });
+  }
+  return rij;
 }
 
 function somVanTypes(rij: Record<OmzetType, number> | undefined) {

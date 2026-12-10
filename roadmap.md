@@ -35,5 +35,6 @@
 - [x] Omzet Overzicht: regel "Telt mee" met de vijf omzettypes (in hun grafiekkleur) onder Totaal gefactureerd en YTD omzet, met uitleg per type in een info-tooltip
 - [x] Omzet Overzicht wordt het volledige persoonlijke consultantdashboard (nabouw van analytics.synsel.nl/comparison): kop "Welkom terug" met datum, filterbalk (jaar, week/periode/aangepast, Bekijken als), "Mijn positie binnen het Synsel sales team" (6 ranglijsten, 36 teamleden), Persoonlijke Ontwikkeldoelen, Plaatsingen & Gedetacheerden en Doelen & Projecties (salaris- en bonusstap met de stappen van live); alle tegels op dezelfde mockdata per consultant (consultantDashboardData.ts), omzettegels uit eerdere stappen blijven staan
 - [x] Omzet Overzicht: label "Forecast Doelen (alleen-lezen)" rechtsboven (omzet en plaatsingen), wisselknop lijst/grafiek op Plaatsingen & Gedetacheerden (grafiek met Werkelijk, Prognose, Core Lane 24, Fast Lane 36, Best Performer en "Jouw positie") en de ⇆-knop die Belstatistieken wisselt met "Niet begonnen" (?callStatistics=false), zoals live; met mockdata
+- [x] Omzet Overzicht: onder Totaal gefactureerd en YTD omzet de verdeling per type omzet (bedrag en aandeel per type, met gestapelde balk) in plaats van alleen de typenamen
 
 - [ ] Bonus Tabel: knop in Financieel-tab om Prijzen handmatig toe te wijzen (wacht op opzet Financieel-tab)

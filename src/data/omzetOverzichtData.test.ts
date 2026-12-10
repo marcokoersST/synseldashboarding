@@ -3,6 +3,7 @@ import {
   overzichtConsultants, getOverzichtConsultant, standaardConsultantId, weekVanDatum, weekBereik, periodeBereik,
   periodeVanDatum, datumLabel, totaalGefactureerd, kandidatenInBereik, omzetPerPeriode, cumulatief,
   historischOverzicht, plaatsingStatus, korteDatum, facturen, omzetVerloop, laatste13IsoPeriodes, leesDatum,
+  gefactureerdPerType, ytdPerType,
 } from "./omzetOverzichtData";
 import { alleOmzetTypes } from "./omzetDashboardVernieuwdData";
 import { formatEuro } from "@/components/omzet-overzicht/formatEuro";
@@ -150,5 +151,22 @@ describe("Omzet afgelopen 13 periodes per type", () => {
         expect(gefactureerd).toBe(weekVanDatum(leesDatum(p.startdatum)).tot <= laatsteAfgeslotenZondag ? 1 : 0);
       });
     });
+  });
+});
+
+describe("Verdeling per type onder de totalen", () => {
+  const c = getOverzichtConsultant(standaardConsultantId);
+  const som = (r: Record<string, number>) => alleOmzetTypes.reduce((t, k) => t + r[k], 0);
+
+  it("de bedragen per type tellen op tot Totaal gefactureerd", () => {
+    [periodeBereik(2026, 12), periodeBereik(2026, 7), weekBereik(2026, 47), weekVanDatum(vandaag)].forEach((b) => {
+      expect(som(gefactureerdPerType(c, b, vandaag))).toBe(totaalGefactureerd(c, b, vandaag));
+    });
+    const p7 = gefactureerdPerType(c, periodeBereik(2026, 7), vandaag);
+    expect(alleOmzetTypes.filter((t) => p7[t] > 0).length).toBeGreaterThan(1);
+  });
+
+  it("de bedragen per type tellen op tot de YTD omzet t/m de gekozen periode", () => {
+    [13, 8, 1].forEach((p) => expect(som(ytdPerType(c, p, vandaag))).toBe(historischOverzicht(c, p, vandaag).ytd));
   });
 });
