@@ -1,7 +1,8 @@
 import { useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { MessageSquare } from "lucide-react";
+import { MessageSquare, Target } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { RankingDevInfo } from "@/components/dashboard/RankingDevInfo";
 import { DashboardFilterBalk, type DashboardFilters } from "@/components/omzet-overzicht/DashboardFilterBalk";
 import { TeamRankingKaart } from "@/components/omzet-overzicht/TeamRankingKaart";
@@ -12,7 +13,7 @@ import { FacturatieKaart } from "@/components/omzet-overzicht/FacturatieKaart";
 import { HistorischKaart } from "@/components/omzet-overzicht/HistorischKaart";
 import { VerloopKaart } from "@/components/omzet-overzicht/VerloopKaart";
 import { boekjaar, getOverzichtConsultant, overzichtConsultants, periodeVanDatum, weekNummer } from "@/data/omzetOverzichtData";
-import { ranglijsten, salesTeam, selectieLabel, type Selectie } from "@/data/consultantDashboardData";
+import { forecastDoelen, ranglijsten, salesTeam, selectieLabel, type LaatsteKolom, type Selectie } from "@/data/consultantDashboardData";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { localeFor, type AppLanguage } from "@/lib/translations";
 
@@ -49,10 +50,19 @@ const OmzetOverzicht = () => {
     ? { modus: "periode", jaar: filters.jaar, periode: filters.periode }
     : filters.van && filters.tot ? { modus: "aangepast", van: filters.van, tot: filters.tot } : null;
   const selectieSleutel = selectie ? JSON.stringify(selectie) : "";
+  // Zoals live: ?callStatistics=false toont "Niet begonnen" in plaats van de belstatistieken
+  const laatsteKolom: LaatsteKolom = searchParams.get("callStatistics") === "false" ? "nietBegonnen" : "bellen";
   const kolommen = useMemo(
-    () => (selectieSleutel ? ranglijsten(consultant.naam, JSON.parse(selectieSleutel) as Selectie, vandaag) : null),
-    [consultant.naam, selectieSleutel, vandaag]
+    () => (selectieSleutel ? ranglijsten(consultant.naam, JSON.parse(selectieSleutel) as Selectie, vandaag, laatsteKolom) : null),
+    [consultant.naam, selectieSleutel, vandaag, laatsteKolom]
   );
+  const wisselLaatsteKolom = () => {
+    const volgende = new URLSearchParams(searchParams);
+    if (laatsteKolom === "bellen") volgende.set("callStatistics", "false");
+    else volgende.delete("callStatistics");
+    setSearchParams(volgende, { replace: true });
+  };
+  const forecast = forecastDoelen(consultant);
 
   const kiesConsultant = (id: string) => {
     const volgende = new URLSearchParams(searchParams);
@@ -69,7 +79,20 @@ const OmzetOverzicht = () => {
           </h1>
           <p className="mt-1 text-sm text-muted-foreground" data-no-translate="true">{langeDatum(vandaag, language)}</p>
         </div>
-        <div>
+        <div className="flex items-center gap-3">
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <div className="flex cursor-default items-center gap-2 rounded-lg border border-border bg-card px-3 py-2" aria-label="Forecast Doelen (alleen-lezen)">
+                <Target className="h-3.5 w-3.5 text-primary" />
+                <span className="text-xs font-medium text-foreground">€ {forecast.omzet.toLocaleString("nl-NL")}</span>
+                <span className="text-xs text-muted-foreground">•</span>
+                <span className="text-xs text-muted-foreground">{forecast.plaatsingen} pl.</span>
+              </div>
+            </TooltipTrigger>
+            <TooltipContent align="end" className="max-w-[240px] text-xs">
+              Forecast doelen voor de lopende periode: omzet en aantal plaatsingen (alleen-lezen).
+            </TooltipContent>
+          </Tooltip>
           <RankingDevInfo
             source="Static, deterministic mock data (omzetOverzichtData.ts + consultantDashboardData.ts), modelled on the consultant page analytics.synsel.nl/comparison (Vergelijking): team ranking, the three Omzet Overzicht tiles, development goals, placements & contractors, salary and bonus progress. 8 consultants (names reused from the Omzetdashboard mock, ids 1001–1008) with invented candidates and clients. Each placement has a revenue type, a start date, optional end date, a weekly invoice amount, a potential margin and a status. Invoices are generated per placement per closed ISO week, plus one-off W&S and takeover fees. The 13-period tile reuses the colours, stacked bars and tooltip of the consultant detail in 'Omzet dashboard - vernieuwde versie'."
             filters="Page filter bar (as live): year (current ISO year and the two before), Week / Periode / Aangepast with the week, period or two dates, and the consultant ('Bekijken als', kept in the URL as ?consultantId=, unknown ids fall back to 1001). Year/week/period/dates only drive the team ranking; the other tiles have their own controls, as in the original. Default: Periode, current period. Placements tile: period picker P1 up to the current period (counts only). Invoicing tile: Periode (default: current period, or P1–P13), Week (current week or W1–W53) or Aangepast (two dates, inclusive; the table and total stay empty until both are filled, swapped dates are corrected). Historical tile: period picker P1 up to the current period, default the current period. 13-period tile: revenue type multi-select (default all five; only affects this tile) and a Grafiek/Tabel toggle. Weeks and periods refer to the current ISO year. Filters are not persisted."
@@ -80,7 +103,9 @@ const OmzetOverzicht = () => {
               "Plaatsingen & Gedetacheerden: YTD = placements with a start date from the start of the ISO year up to today (future starts not yet counted): Detavast = Jigler/Please, W&S, Marge Fac = Margefacturatie. Detachering per periode (W&S excluded): starters and afvallers with a start/end date in the period up to today, gedetacheerden = active at the end of the period or today. The line shows gedetacheerden P1 up to now. Actieve gedetacheerden = running placements today (same people as in the invoicing table), soonest end date first; afvallers komende 4 weken = end date within 28 days after today.",
               "Doelen & Projecties: Huidige omzet (13 per.) = sum of the 13-period tile (= YTD in P13). Salary steps (mock): EUR 3.000/month, 3.500 from 500.000 (stap 1), 4.000 from 650.000, 4.500 from 800.000, 5.000 from 1.000.000; progress = omzet / next step from 0 (as live). Period bonus on the margin of the last completed period (revenue = margin in this mock): 10k = 200, 20k = 300, 30k = 400 (live), 40k = 500, 50k = 700, 60k = 1.000; target bonus on YTD margin: 250k = 1.000, 500k = 3.000, 750k = 7.500, 1M = 15.000.",
               "Persoonlijke Ontwikkeldoelen: read-only mock; the default consultant has none (Nog geen doelen., as live), the others 3-5 goals.",
-              "Not rebuilt (unknown behaviour while the live page was logged out): the header chip with revenue and placements, the list/chart switch on Plaatsingen & Gedetacheerden and the switch on Belstatistieken.",
+              "Header chip 'Forecast Doelen (alleen-lezen)', as live: the consultant's forecast goals for the running period, revenue and number of placements. Mock: 2-6 placements per consultant at about EUR 9.000-11.000 each, fixed per consultant.",
+              "Last ranking column: the switch button (as live) toggles between Belstatistieken and Niet begonnen (candidates who signed but did not start; mock: rare, about 1 per team per period). The choice is kept in the URL as ?callStatistics=false, like the original.",
+              "Plaatsingen & Gedetacheerden has a list/chart switch (as live). Afvallers = placements that ended with status 'Afgevallen tijdens detacheringsperiode'; gestopt = all placements that ended in the period (also taken over). Chart view: gedetacheerden per period up to the selected period (Werkelijk), then a dotted Prognose (average growth over the last three periods, not below 0), Core Lane 24 and Fast Lane 36 (fixed, as live) and the other consultant with the most gedetacheerden in the selected period (Best Perf., dashed after the selected period). Jouw positie shows each line's value and your difference to it.",
               "Revenue types (same keys and colours as the Omzet dashboard): every placement invoices its weekly amount as Jigler (~73%), Please (~15%) or Margefacturatie (~12%, a fixed amount per week without variation or holiday dip). W&S = 2–4 one-off fees per consultant (€ 5.000–€ 13.000) between 2025-06-02 and 2026-12-20; these show up in the candidate table with status 'Won' and the fee as Pot. marge. Overname fee = one-off € 2.500–€ 5.000 in the end week of a placement whose status is 'Overgenomen na detacheringsperiode'. One-off fees follow the same closed-week rule as weekly invoices.",
               "Both original tiles show a 'Telt mee' line under the total / YTD listing the five revenue types (same colours as the charts), with an info tooltip explaining each type.",
               "Totaal gefactureerd, YTD omzet and the 13-period tile all include the five revenue types, so P(n) in the invoicing tile = the P(n) step in the historical chart = the P(n) bar with all types selected.",
@@ -112,7 +137,13 @@ const OmzetOverzicht = () => {
       />
 
       <div className="space-y-6">
-        <TeamRankingKaart kolommen={kolommen} selectie={selectie} selectieLabel={selectie ? selectieLabel(selectie) : "—"} />
+        <TeamRankingKaart
+          kolommen={kolommen}
+          selectie={selectie}
+          selectieLabel={selectie ? selectieLabel(selectie) : "—"}
+          laatsteKolom={laatsteKolom}
+          onWisselLaatste={wisselLaatsteKolom}
+        />
         <FacturatieKaart consultant={consultant} />
         <HistorischKaart consultant={consultant} />
         <VerloopKaart consultant={consultant} />

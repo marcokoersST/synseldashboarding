@@ -1,9 +1,9 @@
 import { useLayoutEffect, useRef } from "react";
-import { Check, Clock, Phone, Target, TrendingDown, TrendingUp, Trophy } from "lucide-react";
+import { ArrowLeftRight, Check, Clock, Phone, Target, TrendingDown, TrendingUp, Trophy } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { WatZieIkHier } from "@/components/dashboard/WatZieIkHier";
 import { cn } from "@/lib/utils";
-import { formatBeltijd, korteNaam, type RankingKolom, type Selectie } from "@/data/consultantDashboardData";
+import { formatBeltijd, korteNaam, type LaatsteKolom, type RankingKolom, type Selectie } from "@/data/consultantDashboardData";
 
 const getal = (v: number) => v.toLocaleString("nl-NL");
 
@@ -24,7 +24,7 @@ function Delta({ delta, label }: { delta: number | null; label: string }) {
   );
 }
 
-function Kolom({ kolom, selectie }: { kolom: RankingKolom; selectie: Selectie }) {
+function Kolom({ kolom, selectie, onWissel }: { kolom: RankingKolom; selectie: Selectie; onWissel?: () => void }) {
   const lijst = useRef<HTMLDivElement>(null);
   const jijRegel = useRef<HTMLDivElement>(null);
   const isBellen = kolom.key === "bellen";
@@ -38,7 +38,20 @@ function Kolom({ kolom, selectie }: { kolom: RankingKolom; selectie: Selectie })
 
   return (
     <div className="flex min-w-0 flex-col rounded-lg border border-border p-3">
-      <div className="min-h-[30px] text-[10px] font-semibold uppercase leading-tight tracking-wide text-muted-foreground">{kolom.titel}</div>
+      <div className="flex min-h-[30px] items-start justify-between gap-1">
+        <div className="text-[10px] font-semibold uppercase leading-tight tracking-wide text-muted-foreground">{kolom.titel}</div>
+        {onWissel && (
+          <button
+            type="button"
+            onClick={onWissel}
+            aria-label={isBellen ? 'Toon "Niet begonnen"' : "Toon belstatistieken"}
+            title={isBellen ? 'Toon "Niet begonnen"' : "Toon belstatistieken"}
+            className="rounded p-0.5 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+          >
+            <ArrowLeftRight className="h-3 w-3" />
+          </button>
+        )}
+      </div>
 
       <div className="mt-2 text-[9px] font-medium uppercase tracking-wide text-muted-foreground">Team</div>
       <div className="flex items-baseline gap-1.5">
@@ -133,10 +146,12 @@ interface TeamRankingKaartProps {
   kolommen: RankingKolom[] | null;
   selectie: Selectie | null;
   selectieLabel: string;
+  laatsteKolom: LaatsteKolom;
+  onWisselLaatste: () => void;
 }
 
 /** Mijn positie binnen het Synsel sales team: zes ranglijsten met het team, jouw cijfers en jouw plek in de lijst */
-export function TeamRankingKaart({ kolommen, selectie, selectieLabel }: TeamRankingKaartProps) {
+export function TeamRankingKaart({ kolommen, selectie, selectieLabel, laatsteKolom, onWisselLaatste }: TeamRankingKaartProps) {
   return (
     <Card className="relative rounded-xl">
       <WatZieIkHier
@@ -155,7 +170,9 @@ export function TeamRankingKaart({ kolommen, selectie, selectieLabel }: TeamRank
         </div>
         {kolommen && selectie ? (
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 min-[1500px]:grid-cols-6">
-            {kolommen.map((k) => <Kolom key={k.key} kolom={k} selectie={selectie} />)}
+            {kolommen.map((k) => (
+              <Kolom key={k.key} kolom={k} selectie={selectie} onWissel={k.key === laatsteKolom ? onWisselLaatste : undefined} />
+            ))}
           </div>
         ) : (
           <p className="rounded-lg border border-border px-3 py-6 text-center text-sm text-muted-foreground">Kies een begin- en einddatum</p>

@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import {
   salesTeam, korteNaam, ranglijsten, activiteitInSelectie, activiteitInWeek, vorigeSelectie, wekenVanSelectie,
   plaatsingenYtd, detacheringInPeriode, actieveGedetacheerden, afvallersKomendeWeken, salarisVoortgang, bonusVoortgang,
-  ontwikkeldoelen, gedetacheerdenPerPeriode, type Selectie,
+  ontwikkeldoelen, gedetacheerdenPerPeriode, gedetacheerdenGrafiek, forecastDoelen, LANES, type Selectie,
 } from "./consultantDashboardData";
 import {
   getOverzichtConsultant, overzichtConsultants, standaardConsultantId, omzetVerloop, kandidatenInBereik, weekVanDatum,
@@ -158,5 +158,50 @@ describe("Ontwikkeldoelen", () => {
   it("de standaardconsultant heeft nog geen doelen, de anderen wel", () => {
     expect(ontwikkeldoelen(c)).toEqual([]);
     overzichtConsultants.filter((o) => o.id !== standaardConsultantId).forEach((o) => expect(ontwikkeldoelen(o).length).toBeGreaterThanOrEqual(3));
+  });
+});
+
+describe("Wisselknoppen en forecast", () => {
+  it("de laatste kolom wisselt tussen belstatistieken en niet begonnen", () => {
+    const keys = ranglijsten(c.naam, periode, vandaag, "nietBegonnen").map((k) => k.key);
+    expect(keys).toHaveLength(6);
+    expect(keys[5]).toBe("nietBegonnen");
+    expect(keys).not.toContain("bellen");
+  });
+
+  it("afvallers zijn de afgevallen detacheringen, gestopt telt ook de overgenomen", () => {
+    overzichtConsultants.forEach((o) => {
+      for (let p = 1; p <= 13; p++) {
+        const d = detacheringInPeriode(o, 2026, p, vandaag);
+        expect(d.afvallers).toBeLessThanOrEqual(d.gestopt);
+      }
+    });
+    const totaal = (veld: "afvallers" | "gestopt") => overzichtConsultants.reduce((s, o) => s + Array.from({ length: 13 }, (_, i) => detacheringInPeriode(o, 2026, i + 1, vandaag)[veld]).reduce((a, b) => a + b, 0), 0);
+    expect(totaal("gestopt")).toBeGreaterThan(totaal("afvallers"));
+  });
+
+  it("grafiekweergave: werkelijk t/m de gekozen periode, daarna prognose; best performer is een ander", () => {
+    const nu = gedetacheerdenGrafiek(c, 13, vandaag);
+    expect(nu.eigen).toBe(detacheringInPeriode(c, 2026, 13, vandaag).gedetacheerden);
+    expect(nu.punten.filter((p) => p.prognose !== null)).toHaveLength(1);
+
+    const p8 = gedetacheerdenGrafiek(c, 8, vandaag);
+    expect(p8.punten[7].werkelijk).toBe(p8.eigen);
+    expect(p8.punten[8].werkelijk).toBeNull();
+    expect(p8.punten[7].prognose).toBe(p8.eigen);
+    expect(p8.punten[12].prognose).not.toBeNull();
+    expect(p8.bestPerformer?.id).not.toBe(c.id);
+    overzichtConsultants.filter((o) => o.id !== c.id).forEach((o) => expect(detacheringInPeriode(o, 2026, 8, vandaag).gedetacheerden).toBeLessThanOrEqual(p8.best));
+    expect(LANES).toEqual({ core: 24, fast: 36 });
+  });
+
+  it("forecast doelen: 2–6 plaatsingen à ca. € 10.000", () => {
+    overzichtConsultants.forEach((o) => {
+      const f = forecastDoelen(o);
+      expect(f.plaatsingen).toBeGreaterThanOrEqual(2);
+      expect(f.plaatsingen).toBeLessThanOrEqual(6);
+      expect(f.omzet).toBeGreaterThanOrEqual(f.plaatsingen * 9000);
+      expect(f.omzet).toBeLessThanOrEqual(f.plaatsingen * 11000);
+    });
   });
 });

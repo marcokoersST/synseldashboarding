@@ -74,11 +74,12 @@ export interface Activiteit {
   detachering: number;
   telefoontjes: number;
   beltijd: number; // minuten
+  nietBegonnen: number; // getekend maar niet aan de detachering begonnen
 }
 
 const LEEG: Activiteit = {
   opNaam: 0, gedaan: 0, acquisities: 0, voorstellen: 0, gesprekken: 0, uitnodigingen: 0,
-  intakes: 0, plaatsingen: 0, detachering: 0, telefoontjes: 0, beltijd: 0,
+  intakes: 0, plaatsingen: 0, detachering: 0, telefoontjes: 0, beltijd: 0, nietBegonnen: 0,
 };
 
 function isVakantieweek(week: number) {
@@ -164,6 +165,7 @@ export function activiteitInWeek(lid: TeamLid, jaar: number, week: number, vanda
     detachering,
     telefoontjes,
     beltijd: Math.round(telefoontjes * (1.5 + r() * 3.5)),
+    nietBegonnen: r() < 0.012 * niveau * deelVanWeek ? 1 : 0,
   };
   activiteitCache.set(sleutel, activiteit);
   return activiteit;
@@ -222,7 +224,9 @@ export function selectieLabel(s: Selectie): string {
 }
 
 // ─── Ranglijsten ──────────────────────────────────────────────────────────────
-export type RankingKey = "inschrijvingen" | "acquisities" | "gesprekken" | "intakes" | "plaatsingen" | "bellen";
+export type RankingKey = "inschrijvingen" | "acquisities" | "gesprekken" | "intakes" | "plaatsingen" | "bellen" | "nietBegonnen";
+/** De laatste kolom wisselt live met de ⇆-knop tussen belstatistieken en niet begonnen */
+export type LaatsteKolom = "bellen" | "nietBegonnen";
 export type Toon = "muted" | "rood" | "oranje";
 
 export interface RankingRegel {
@@ -289,17 +293,22 @@ export const rankingKolommen: KolomDefinitie[] = [
     ratio: (a) => (a.plaatsingen > 0 ? { tekst: `(${procent(a.detachering, a.plaatsingen)}%)`, toon: "muted" } : undefined),
   },
   {
+    key: "nietBegonnen", titel: "Niet begonnen", hoofdLabel: "niet begonnen", hoofd: "nietBegonnen",
+    ratio: () => undefined,
+  },
+  {
     key: "bellen", titel: "Belstatistieken (gemengd)", hoofdLabel: "telefoontjes", extraLabel: "beltijd", hoofd: "telefoontjes", extra: "beltijd",
     ratio: () => undefined,
   },
 ];
 
 /** Zes ranglijsten voor het hele sales team t/m vandaag; gelijke waarden op naam (A–Z), zoals live */
-export function ranglijsten(jijNaam: string, s: Selectie, vandaag = new Date()): RankingKolom[] {
+export function ranglijsten(jijNaam: string, s: Selectie, vandaag = new Date(), laatste: LaatsteKolom = "bellen"): RankingKolom[] {
   const vorige = vorigeSelectie(s);
   const nu = salesTeam.map((lid) => ({ lid, a: activiteitInSelectie(lid, s, vandaag), v: activiteitInSelectie(lid, vorige, vandaag) }));
+  const verborgen: RankingKey = laatste === "bellen" ? "nietBegonnen" : "bellen";
 
-  return rankingKolommen.map((k) => {
+  return rankingKolommen.filter((k) => k.key !== verborgen).map((k) => {
     const som = (sleutel: keyof Activiteit, rijen: Activiteit[]) => rijen.reduce((t, a) => t + a[sleutel], 0);
     const teamWaarde = som(k.hoofd, nu.map((x) => x.a));
     const teamVorig = som(k.hoofd, nu.map((x) => x.v));
@@ -354,7 +363,12 @@ function actiefOp(p: Plaatsing, d: Date) {
   return leesDatum(p.startdatum) <= d && (!p.einddatum || leesDatum(p.einddatum) >= d);
 }
 
-export interface DetacheringPeriode { starters: number; gedetacheerden: number; afvallers: number }
+export interface DetacheringPeriode {
+  starters: number;
+  gedetacheerden: number;
+  afvallers: number; // gestopt met status "Afgevallen tijdens detacheringsperiode"
+  gestopt: number; // alle detacheringen met een einddatum in de periode (ook overgenomen)
+}
 
 /** Detachering (alles behalve W&S) in een periode, t/m vandaag; gedetacheerden = actief op het eind van de periode of vandaag */
 export function detacheringInPeriode(c: OverzichtConsultant, jaar: number, periode: number, vandaag = new Date()): DetacheringPeriode {
@@ -366,7 +380,8 @@ export function detacheringInPeriode(c: OverzichtConsultant, jaar: number, perio
   return {
     starters: det.filter((p) => binnen(p.startdatum)).length,
     gedetacheerden: det.filter((p) => actiefOp(p, eind)).length,
-    afvallers: det.filter((p) => binnen(p.einddatum)).length,
+    afvallers: det.filter((p) => binnen(p.einddatum) && p.eindStatus === "Afgevallen tijdens detacheringsperiode").length,
+    gestopt: det.filter((p) => binnen(p.einddatum)).length,
   };
 }
 
@@ -377,6 +392,78 @@ export function gedetacheerdenPerPeriode(c: OverzichtConsultant, vandaag = new D
     periode: `P${i + 1}`,
     aantal: detacheringInPeriode(c, jaar, i + 1, vandaag).gedetacheerden,
   }));
+}
+
+// Live: vaste lijnen voor het aantal gedetacheerden (loopbaanpaden), voor iedereen gelijk
+export const LANES = { core: 24, fast: 36 };
+
+export interface GedetacheerdenPunt {
+  periode: string;
+  werkelijk: number | null;
+  prognose: number | null;
+  best: number | null;
+  bestPrognose: number | null;
+}
+
+function reeksTotEnMet(c: OverzichtConsultant, vandaag: Date) {
+  return gedetacheerdenPerPeriode(c, vandaag).map((x) => x.aantal);
+}
+
+/** Prognose vanaf de gekozen periode: de gemiddelde groei van de laatste drie periodes, niet onder nul */
+function prognoseReeks(reeks: number[], gekozen: number): (number | null)[] {
+  const basis = Math.max(0, gekozen - 4);
+  const stappen = gekozen - 1 - basis;
+  const groei = stappen > 0 ? (reeks[gekozen - 1] - reeks[basis]) / stappen : 0;
+  return Array.from({ length: 13 }, (_, i) => {
+    const p = i + 1;
+    if (p < gekozen) return null;
+    return Math.max(0, Math.round(reeks[gekozen - 1] + groei * (p - gekozen)));
+  });
+}
+
+export interface GedetacheerdenGrafiek {
+  punten: GedetacheerdenPunt[];
+  eigen: number;
+  bestPerformer: OverzichtConsultant | null;
+  best: number;
+}
+
+/**
+ * Grafiekweergave: gedetacheerden per periode t/m de gekozen periode, daarna een prognose (stippellijn),
+ * tegen de Core Lane, Fast Lane en de andere consultant met de meeste gedetacheerden in de gekozen periode.
+ */
+export function gedetacheerdenGrafiek(c: OverzichtConsultant, gekozen: number, vandaag = new Date()): GedetacheerdenGrafiek {
+  const eigen = reeksTotEnMet(c, vandaag);
+  const anderen = overzichtConsultants
+    .filter((o) => o.id !== c.id)
+    .map((o) => ({ consultant: o, reeks: reeksTotEnMet(o, vandaag) }))
+    .sort((a, b) => b.reeks[gekozen - 1] - a.reeks[gekozen - 1] || a.consultant.naam.localeCompare(b.consultant.naam));
+  const best = anderen[0] ?? null;
+  const eigenPrognose = prognoseReeks(eigen, gekozen);
+  const bestPrognose = best ? prognoseReeks(best.reeks, gekozen) : [];
+  return {
+    punten: Array.from({ length: 13 }, (_, i) => ({
+      periode: `P${i + 1}`,
+      werkelijk: i < gekozen ? eigen[i] : null,
+      prognose: eigenPrognose[i],
+      best: best && i < gekozen ? best.reeks[i] : null,
+      bestPrognose: best ? bestPrognose[i] : null,
+    })),
+    eigen: eigen[gekozen - 1],
+    bestPerformer: best?.consultant ?? null,
+    best: best ? best.reeks[gekozen - 1] : 0,
+  };
+}
+
+/**
+ * Forecast doelen (alleen-lezen chip rechtsboven, zoals live): plaatsingen en omzet die de consultant
+ * zich voor de lopende periode als doel heeft gesteld. Mock: vast per consultant, ca. € 10.000 per plaatsing.
+ */
+export function forecastDoelen(c: OverzichtConsultant): { omzet: number; plaatsingen: number } {
+  const r = mulberry32(hash(`${c.id}|forecast`));
+  const plaatsingen = 2 + Math.floor(r() * 5);
+  const omzet = Math.round((plaatsingen * (9000 + r() * 2000)) / 100) * 100;
+  return { omzet, plaatsingen };
 }
 
 /** Lopende detacheringen vandaag, eerst die het snelst stoppen; zonder einddatum achteraan */
