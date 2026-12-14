@@ -5,8 +5,8 @@ import { omzetConsultants } from "@/data/omzetDashboardData";
 export const omzetTypes = [
   { key: "jigler", label: "Jigler" },
   { key: "please", label: "Please" },
+  { key: "margefacturatie", label: "Margefacturatie" }, // altijd vóór W&S
   { key: "ws", label: "W&S" },
-  { key: "margefacturatie", label: "Margefacturatie" },
   { key: "overnamefee", label: "Overname fee" },
 ] as const;
 

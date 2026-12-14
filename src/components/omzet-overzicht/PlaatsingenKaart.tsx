@@ -123,7 +123,7 @@ export function PlaatsingenKaart({ consultant, vandaag = new Date() }: Plaatsing
                 </span>
               </TooltipTrigger>
               <TooltipContent side="left" className="max-w-[260px] text-xs">
-                Telt alle plaatsingen met een startdatum vanaf het begin van het jaar t/m vandaag: Detavast, W&S en Marge Fac. Niet beïnvloed door de periodekeuze hieronder.
+                Telt alle plaatsingen met een startdatum vanaf het begin van het jaar t/m vandaag: Detavast, Marge Fac en W&S. Niet beïnvloed door de periodekeuze hieronder.
               </TooltipContent>
             </UiTooltip>
           </div>
@@ -132,8 +132,8 @@ export function PlaatsingenKaart({ consultant, vandaag = new Date() }: Plaatsing
             <span className="text-xs text-muted-foreground">Plaatsingen YTD</span>
           </div>
           <div className="mt-1 text-[11px] text-muted-foreground">
-            <span className="font-semibold text-foreground">{ytd.detavast}</span> Detavast · <span className="font-semibold text-foreground">{ytd.ws}</span> W&S ·{" "}
-            <span className="font-semibold text-foreground">{ytd.margeFac}</span> Marge Fac
+            <span className="font-semibold text-foreground">{ytd.detavast}</span> Detavast · <span className="font-semibold text-foreground">{ytd.margeFac}</span> Marge Fac ·{" "}
+            <span className="font-semibold text-foreground">{ytd.ws}</span> W&S
           </div>
         </div>
 
