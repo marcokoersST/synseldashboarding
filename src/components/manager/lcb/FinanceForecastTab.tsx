@@ -114,7 +114,7 @@ export function FinanceForecastTab({
 
   const realisedPct = marginTotals.target ? Math.round((marginTotals.realised / marginTotals.target) * 100) : 0;
   const margePct = marginTotals.realised ? Math.round((marginTotals.margin / marginTotals.realised) * 100) : 0;
-  const totalRevenue = marginTotals.realised; // Detavast + W&S + Marge Fac combined (all secondment types contribute to realised)
+  const totalRevenue = marginTotals.realised; // Detavast + Marge Fac + W&S combined (all secondment types contribute to realised)
   const totalActive = activeSecondmentsData.filter((s) => consultants.some((c) => c.name === s.consultantName)).length;
 
   return (
@@ -152,7 +152,7 @@ export function FinanceForecastTab({
         <Kpi label="Forecast jaar" value={`€${marginTotals.forecast}k`} sub={`${Math.round((marginTotals.forecast / Math.max(marginTotals.target, 1)) * 100)}% v target`} onClick={onOpenForecast} />
         <Kpi label="Brutomarge" value={`${margePct}%`} sub="Marge ÷ omzet × 100" tooltip="Brutomarge = (omzet − directe kosten) ÷ omzet × 100. Toont het percentage van iedere omgezette euro dat overblijft als marge. Hoger = winstgevender per geplaatste uur." tone="clean" />
         <Kpi label="Actieve plaatsingen" value={`${totalActive}`} sub={`${perfTotals.expectedStoppers} verwachte stoppers`} tone={perfTotals.expectedStoppers >= 3 ? "attention" : "clean"} />
-        <Kpi label="Total revenue" value={`€${totalRevenue}k`} sub={`Detavast + W&S + Marge Fac (W&S €${marginTotals.wns}k)`} tone="clean" />
+        <Kpi label="Total revenue" value={`€${totalRevenue}k`} sub={`Detavast + Marge Fac + W&S (W&S €${marginTotals.wns}k)`} tone="clean" />
       </div>
 
       {/* Perspective switcher */}

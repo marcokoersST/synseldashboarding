@@ -163,9 +163,9 @@ export function PlaatsingenProjectionChart(_props: PlaatsingenProjectionChartPro
           <Legend
             wrapperStyle={{ fontSize: 11 }}
             payload={[
-              { value: "W&S", type: "square", color: COLOR_WS, id: "ws" },
               { value: "Detachering", type: "square", color: COLOR_DET, id: "det" },
               { value: "Marge Fac", type: "square", color: COLOR_MARGE, id: "marge" },
+              { value: "W&S", type: "square", color: COLOR_WS, id: "ws" },
               { value: "Totaal P11", type: "line", color: PERIOD_COLORS[0].color, id: "p11" },
               { value: "Totaal P12", type: "line", color: PERIOD_COLORS[1].color, id: "p12" },
               { value: "Totaal P13", type: "line", color: PERIOD_COLORS[2].color, id: "p13" },
@@ -174,9 +174,9 @@ export function PlaatsingenProjectionChart(_props: PlaatsingenProjectionChartPro
           />
 
           {/* Stacked bars per week — historical placements by type */}
-          <Bar yAxisId="left" dataKey="ws" stackId="plaatsingen" fill={COLOR_WS} name="ws" />
           <Bar yAxisId="left" dataKey="detachering" stackId="plaatsingen" fill={COLOR_DET} name="detachering" />
-          <Bar yAxisId="left" dataKey="margeFac" stackId="plaatsingen" fill={COLOR_MARGE} name="margeFac" radius={[3, 3, 0, 0]} />
+          <Bar yAxisId="left" dataKey="margeFac" stackId="plaatsingen" fill={COLOR_MARGE} name="margeFac" />
+          <Bar yAxisId="left" dataKey="ws" stackId="plaatsingen" fill={COLOR_WS} name="ws" radius={[3, 3, 0, 0]} />
 
           {/* Continuous total line in 3 segments, one color per period.
               Each segment overlaps 1 point with the next so the line is visually unbroken. */}

@@ -7,8 +7,8 @@ const money = new Intl.NumberFormat("nl-NL", { style: "currency", currency: "EUR
 
 const REVENUE: { key: keyof BonusRecord; label: string; color: string }[] = [
   { key: "omzetDetachering", label: "Omzet Jigler", color: "hsl(var(--primary))" },
-  { key: "omzetWns", label: "Omzet W&S", color: "hsl(var(--primary) / 0.7)" },
-  { key: "omzetMargefactuur", label: "Omzet margefactuur", color: "hsl(var(--primary) / 0.45)" },
+  { key: "omzetMargefactuur", label: "Omzet margefactuur", color: "hsl(var(--primary) / 0.7)" },
+  { key: "omzetWns", label: "Omzet W&S", color: "hsl(var(--primary) / 0.45)" },
   { key: "omzetPlease", label: "Omzet Please", color: "hsl(var(--primary) / 0.25)" },
 ];
 const BONUS: { key: keyof BonusRecord; label: string }[] = [

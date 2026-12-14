@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 import { DollarSign, TrendingUp } from "lucide-react";
 import { Card } from "@/components/ui/card";
+import { BonusUitlegDialog } from "@/components/bonus/BonusUitlegDialog";
 import { cn } from "@/lib/utils";
 import { bonusVoortgang, periodeBonusTiers, salarisVoortgang } from "@/data/consultantDashboardData";
 import { datumLabel, leesDatum, type OverzichtConsultant } from "@/data/omzetOverzichtData";
@@ -107,9 +108,13 @@ export function VoortgangKaart({ consultant, vandaag = new Date() }: VoortgangKa
 
       {/* Bonus */}
       <div className="flex-1 p-5">
-        <div className="mb-3 flex items-center gap-2">
-          <DollarSign className="h-5 w-5 text-muted-foreground" />
-          <h3 className="text-base font-medium text-foreground">Voortgang bonusstap</h3>
+        <div className="mb-3 flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <DollarSign className="h-5 w-5 text-muted-foreground" />
+            <h3 className="text-base font-medium text-foreground">Voortgang bonusstap</h3>
+          </div>
+          {/* Zelfde uitleg-popup als bij de Bonus Tabel */}
+          <BonusUitlegDialog />
         </div>
         <div>
           <span className="text-4xl font-bold text-success">{bonus.voortgang.toFixed(1)}%</span>

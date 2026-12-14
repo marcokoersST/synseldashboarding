@@ -1,5 +1,5 @@
 // Mock data for the "Plaatsingen & Detachering Projectie" tile on the Groeimodel page.
-// - 3 historical periods (12 weeks), each week split into W&S / Detachering / Marge Facturatie.
+// - 3 historical periods (12 weeks), each week split into Detachering / Marge Facturatie / W&S.
 // - 4 future projection periods (16 weeks) of the running number of active gedetacheerden.
 //
 // Numbers are aligned with company-level mock totals (~14–24 plaatsingen/week)

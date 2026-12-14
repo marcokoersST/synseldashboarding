@@ -14,7 +14,7 @@ const euro = new Intl.NumberFormat("nl-NL", { style: "currency", currency: "EUR"
 const number = new Intl.NumberFormat("nl-NL");
 const decimal = new Intl.NumberFormat("nl-NL", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
-const allCategories: PlaatsingCategorie[] = ["Detavast", "W&S", "Marge Fac"];
+const allCategories: PlaatsingCategorie[] = ["Detavast", "Marge Fac", "W&S"]; // Marge Fac altijd vóór W&S
 
 const categoryStyles: Record<PlaatsingCategorie, string> = {
   Detavast: "border-ranking-plaatsingen/30 bg-ranking-plaatsingen/10 text-ranking-plaatsingen",

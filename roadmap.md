@@ -37,5 +37,7 @@
 - [x] Omzet Overzicht: label "Forecast Doelen (alleen-lezen)" rechtsboven (omzet en plaatsingen), wisselknop lijst/grafiek op Plaatsingen & Gedetacheerden (grafiek met Werkelijk, Prognose, Core Lane 24, Fast Lane 36, Best Performer en "Jouw positie") en de ⇆-knop die Belstatistieken wisselt met "Niet begonnen" (?callStatistics=false), zoals live; met mockdata
 - [x] Omzet Overzicht: onder Totaal gefactureerd en YTD omzet de verdeling per type omzet (bedrag en aandeel per type, met gestapelde balk) in plaats van alleen de typenamen
 - [x] Omzettypes: Margefacturatie staat altijd vóór W&S (gedeelde typevolgorde: Omzet Overzicht en Omzet dashboard - vernieuwde versie, incl. verdeling, 13-periodentegel, filters en Plaatsingen YTD)
+- [x] Marge Fac vóór W&S in de hele app: Dashboard consultant (Plaatsingen YTD), Plaatsingen ranglijst (+ TV), Groeimodel (gestapelde balken), Manager LCB (teksten) en Bonus Tabel (kolommen en detail); mockdata en RCRM-statusnamen ongewijzigd
+- [x] Omzet Overzicht: knop "Uitleg bonussen" (zelfde popup als de Bonus Tabel) in de tegel Voortgang bonusstap
 
 - [ ] Bonus Tabel: knop in Financieel-tab om Prijzen handmatig toe te wijzen (wacht op opzet Financieel-tab)

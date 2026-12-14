@@ -21,8 +21,8 @@ const COLUMNS: { key: Key; label: string; kind: Kind }[] = [
   { key: "forecastbonus", label: "Forecastbonus", kind: "money" },
   { key: "hpcFg", label: "HPC/FG", kind: "money" },
   { key: "omzetDetachering", label: "Omzet Jigler", kind: "money" },
-  { key: "omzetWns", label: "Omzet W&S", kind: "money" },
   { key: "omzetMargefactuur", label: "Omzet margefactuur", kind: "money" },
+  { key: "omzetWns", label: "Omzet W&S", kind: "money" },
   { key: "omzetPlease", label: "Omzet Please", kind: "money" },
   { key: "totaalMarge", label: "Totaal marge", kind: "money" },
   { key: "omzetbonus", label: "Omzetbonus", kind: "money" },
@@ -170,7 +170,7 @@ export default function BonusTabelOverzicht() {
               "Totale bonus 2026 = cumulative bonus paid out in 2026 up to the selected period",
               "Datum in dienst / Uitbetaling = HR fields. Fixed salary (salary house by RF level, €2,550–€6,500/month) is not part of this table.",
               "Row click opens a consultant detail view: revenue split (share of Totaal marge) and payout per bonus component (share of Totaal uit te keren)",
-              "Hidden by default: Datum in dienst, Uitbetaling, Omzet Jigler, Omzet W&S, Omzet margefactuur, Omzet Please",
+              "Hidden by default: Datum in dienst, Uitbetaling, Omzet Jigler, Omzet margefactuur, Omzet W&S, Omzet Please",
               "Footer row sums all visible monetary columns for the filtered rows",
               "'Uitleg bonussen' button: consultant-facing explainer per bonus type (side menu, previous/next, arrow keys), transcribed from the PDF 'Bonusstructuur kort uitgelegd' (4 Dec 2026). Content lives in src/data/bonusUitleg.ts and stays Dutch (data-no-translate) because word-level translation would garble the policy text.",
             ]}

@@ -13,7 +13,7 @@ import { localeFor } from "@/lib/translations";
 
 type Scope = "week" | "periode" | "jaar";
 
-const allCategories: PlaatsingCategorie[] = ["Detavast", "W&S", "Marge Fac"];
+const allCategories: PlaatsingCategorie[] = ["Detavast", "Marge Fac", "W&S"]; // Marge Fac altijd vóór W&S
 
 const categoryStyles: Record<PlaatsingCategorie, string> = {
   Detavast: "border-ranking-plaatsingen/30 bg-ranking-plaatsingen/10 text-ranking-plaatsingen",

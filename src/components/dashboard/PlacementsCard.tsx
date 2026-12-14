@@ -194,7 +194,7 @@ export function PlacementsCard({ delay = 0 }: PlacementsCardProps) {
   return (
     <AnimatedCard delay={delay}>
       <WatZieIkHier
-        what={`Twee scopes in één tegel: (1) Plaatsingen YTD ${ytdYear} — alle typen (Detavast, W&S, Marge Fac), niet afhankelijk van de periodeselector. (2) Detachering per periode — Starters, Gedetacheerden, Afvallers, grafiek en actieve-gedetacheerdenlijst, gestuurd door de periodeselector.`}
+        what={`Twee scopes in één tegel: (1) Plaatsingen YTD ${ytdYear} — alle typen (Detavast, Marge Fac, W&S), niet afhankelijk van de periodeselector. (2) Detachering per periode — Starters, Gedetacheerden, Afvallers, grafiek en actieve-gedetacheerdenlijst, gestuurd door de periodeselector.`}
         insight="Het YTD-totaal toont commerciële output over het hele jaar; de periodeblok-cijfers tonen de actuele detacheringsdynamiek."
       />
       <TooltipProvider delayDuration={200}>
@@ -248,9 +248,9 @@ export function PlacementsCard({ delay = 0 }: PlacementsCardProps) {
           <p className="text-[11px] text-muted-foreground mt-1">
             <span className="font-medium text-foreground">{ytdBreakdown.detavast}</span> Detavast
             <span className="mx-1.5 text-border">·</span>
-            <span className="font-medium text-foreground">{ytdBreakdown.ws}</span> W&S
-            <span className="mx-1.5 text-border">·</span>
             <span className="font-medium text-foreground">{ytdBreakdown.margeFac}</span> Marge Fac
+            <span className="mx-1.5 text-border">·</span>
+            <span className="font-medium text-foreground">{ytdBreakdown.ws}</span> W&S
           </p>
         </div>
 

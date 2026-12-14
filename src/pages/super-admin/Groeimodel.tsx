@@ -40,7 +40,7 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/comp
 type StatusFilter = "all" | "active" | "terminated";
 
 const PLAATSINGEN_LOGIC = `12 historical weeks = 3 periods × 4 weeks (P11, P12, P13).
-Stacked bars per week: W&S, Detachering, Marge Facturatie.
+Stacked bars per week: Detachering, Marge Facturatie, W&S.
 One continuous total line rendered as 3 colored segments (purple / teal / amber).
 Boundary weeks carry an overlap point so the line is visually unbroken.
 From the current week ("Nu"), a dashed line on the right Y-axis projects active detachees for the next 16 weeks.
@@ -372,7 +372,7 @@ export default function Groeimodel() {
                 id="plaatsingen-projection"
                 story="Show weekly placement history (stacked by type) with a continuous total line that changes color each period, plus a forward projection of active detachees from the current week onward."
                 logic={`12 historical weeks = 3 periods × 4 weeks (P11, P12, P13).
-Stacked bars per week: W&S, Detachering, Marge Facturatie.
+Stacked bars per week: Detachering, Marge Facturatie, W&S.
 One continuous total line rendered as 3 colored segments (purple / teal / amber).
 Boundary weeks carry an overlap point so the line is visually unbroken.
 From the current week ("Nu"), a dashed line on the right Y-axis projects active detachees for the next 16 weeks.
