@@ -137,13 +137,14 @@ export function FacturatieKaart({ consultant, vandaag = new Date() }: Facturatie
                   <th className="px-3 py-2.5 font-normal">Kandidaat</th>
                   <th className="px-3 py-2.5 font-normal">Klant</th>
                   <th className="px-3 py-2.5 font-normal">Status</th>
+                  <th className="px-3 py-2.5 text-right font-normal">Gefactureerd</th>
                   <th className="px-3 py-2.5 text-right font-normal">Pot. marge</th>
                 </tr>
               </thead>
               <tbody>
                 {rijen.length === 0 ? (
                   <tr>
-                    <td colSpan={4} className="px-3 py-6 text-center text-muted-foreground">Geen kandidaten in deze periode</td>
+                    <td colSpan={5} className="px-3 py-6 text-center text-muted-foreground">Geen kandidaten in deze periode</td>
                   </tr>
                 ) : (
                   rijen.map((r) => (
@@ -151,6 +152,7 @@ export function FacturatieKaart({ consultant, vandaag = new Date() }: Facturatie
                       <td className="px-3 py-2.5 text-foreground" data-no-translate="true">{r.kandidaat}</td>
                       <td className="px-3 py-2.5 text-[hsl(215_35%_45%)] dark:text-[hsl(215_45%_70%)]" data-no-translate="true">{r.klant}</td>
                       <td className="px-3 py-2.5 text-[hsl(215_35%_45%)] dark:text-[hsl(215_45%_70%)]">{r.status}</td>
+                      <td className={`whitespace-nowrap px-3 py-2.5 text-right ${r.gefactureerd > 0 ? "text-foreground" : "text-muted-foreground"}`}>{formatEuro(r.gefactureerd)}</td>
                       <td className="whitespace-nowrap px-3 py-2.5 text-right font-semibold text-foreground">{formatEuro(r.potMarge)}</td>
                     </tr>
                   ))

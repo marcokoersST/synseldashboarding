@@ -40,5 +40,6 @@
 - [x] Omzettypes: Margefacturatie staat altijd vóór W&S (gedeelde typevolgorde: Omzet Overzicht en Omzet dashboard - vernieuwde versie, incl. verdeling, 13-periodentegel, filters en Plaatsingen YTD)
 - [x] Marge Fac vóór W&S in de hele app: Dashboard consultant (Plaatsingen YTD), Plaatsingen ranglijst (+ TV), Groeimodel (gestapelde balken), Manager LCB (teksten) en Bonus Tabel (kolommen en detail); mockdata en RCRM-statusnamen ongewijzigd
 - [x] Omzet Overzicht: knop "Uitleg bonussen" (zelfde popup als de Bonus Tabel) in de tegel Voortgang bonusstap
+- [x] Omzet Overzicht: kolom "Gefactureerd" in Facturatie per kandidaat — per deal het gefactureerde bedrag in de gekozen week/periode/datums; telt op tot Totaal gefactureerd
 
 - [ ] Bonus Tabel: knop in Financieel-tab om Prijzen handmatig toe te wijzen (wacht op opzet Financieel-tab)

@@ -170,3 +170,25 @@ describe("Verdeling per type onder de totalen", () => {
     [13, 8, 1].forEach((p) => expect(som(ytdPerType(c, p, vandaag))).toBe(historischOverzicht(c, p, vandaag).ytd));
   });
 });
+
+describe("Kolom Gefactureerd per deal", () => {
+  const somRijen = (c: ReturnType<typeof getOverzichtConsultant>, b: { van: Date; tot: Date }) =>
+    kandidatenInBereik(c, b, vandaag).reduce((t, r) => t + r.gefactureerd, 0);
+
+  it("telt per deal op tot Totaal gefactureerd, ook bij een bereik dat midden in een week begint", () => {
+    overzichtConsultants.forEach((c) => {
+      [
+        periodeBereik(2026, 12),
+        periodeBereik(2026, 7),
+        weekBereik(2026, 47),
+        { van: leesDatum("2026-09-09"), tot: leesDatum("2026-10-21") }, // woensdag t/m woensdag
+      ].forEach((b) => expect(somRijen(c, b)).toBe(totaalGefactureerd(c, b, vandaag)));
+    });
+  });
+
+  it("in de lopende week is er per deal nog niets gefactureerd", () => {
+    const c = getOverzichtConsultant(standaardConsultantId);
+    expect(kandidatenInBereik(c, weekVanDatum(vandaag), vandaag).every((r) => r.gefactureerd === 0)).toBe(true);
+    expect(kandidatenInBereik(c, periodeBereik(2026, 12), vandaag).some((r) => r.gefactureerd > 0)).toBe(true);
+  });
+});

@@ -55,6 +55,7 @@ export interface KandidaatRij {
   klant: string;
   status: PlaatsingStatus;
   potMarge: number;
+  gefactureerd: number; // gefactureerd op deze deal binnen het gekozen bereik
 }
 
 export interface Bereik {
@@ -395,13 +396,28 @@ export function gefactureerdPerType(c: OverzichtConsultant, bereik: Bereik, vand
   return rij;
 }
 
-/** Kandidaten met een plaatsing die (deels) in het bereik valt, hoogste potentiële marge eerst */
+/**
+ * Kandidaten met een plaatsing die (deels) in het bereik valt, of waarop in het bereik nog is gefactureerd
+ * (bijv. de laatste week of een overname fee na de einddatum); hoogste potentiële marge eerst.
+ * Per deal het gefactureerde bedrag in het bereik; samen gelijk aan totaalGefactureerd.
+ */
 export function kandidatenInBereik(c: OverzichtConsultant, bereik: Bereik, vandaag = new Date()): KandidaatRij[] {
   const van = startOfDay(bereik.van);
   const tot = startOfDay(bereik.tot);
+  const perDeal = new Map<string, number>();
+  facturen(c, vandaag).forEach((f) => {
+    if (binnen(f.factuurdatum, bereik)) perDeal.set(f.plaatsingId, (perDeal.get(f.plaatsingId) ?? 0) + f.bedrag);
+  });
   return c.plaatsingen
-    .filter((p) => leesDatum(p.startdatum) <= tot && (!p.einddatum || leesDatum(p.einddatum) >= van))
-    .map((p) => ({ id: p.id, kandidaat: p.kandidaat, klant: p.klant, status: plaatsingStatus(p, vandaag), potMarge: p.potMarge }))
+    .filter((p) => perDeal.has(p.id) || (leesDatum(p.startdatum) <= tot && (!p.einddatum || leesDatum(p.einddatum) >= van)))
+    .map((p) => ({
+      id: p.id,
+      kandidaat: p.kandidaat,
+      klant: p.klant,
+      status: plaatsingStatus(p, vandaag),
+      potMarge: p.potMarge,
+      gefactureerd: perDeal.get(p.id) ?? 0,
+    }))
     .sort((a, b) => b.potMarge - a.potMarge || a.kandidaat.localeCompare(b.kandidaat));
 }
 
