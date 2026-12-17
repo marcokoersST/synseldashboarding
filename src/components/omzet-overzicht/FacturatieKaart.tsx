@@ -137,7 +137,7 @@ export function FacturatieKaart({ consultant, vandaag = new Date() }: Facturatie
                   <th className="px-3 py-2.5 font-normal">Kandidaat</th>
                   <th className="px-3 py-2.5 font-normal">Klant</th>
                   <th className="px-3 py-2.5 font-normal">Status</th>
-                  <th className="px-3 py-2.5 text-right font-normal">Gefactureerd</th>
+                  <th className="px-3 py-2.5 text-right font-normal">Gefactureerd in geselecteerde periode</th>
                   <th className="px-3 py-2.5 text-right font-normal">Pot. marge</th>
                 </tr>
               </thead>
