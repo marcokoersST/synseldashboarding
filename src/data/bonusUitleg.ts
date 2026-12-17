@@ -1,6 +1,7 @@
 // Uitleg van de bonusstructuur voor consultants, overgenomen uit
-// "Bonusstructuur kort uitgelegd" (Synsel Techniek, 4 december 2026).
-// Gebruikt door de info-popup op Bonus Tabel Overzicht. Bij een nieuwe versie van het document hier bijwerken.
+// "Bonusstructuur kort uitgelegd" (Synsel Techniek, 4 december 2026), aangevuld met feedback van Synsel
+// (dec 2026): uitbetalingsvertraging omzetbonus, RF-voorwaarden incl. vakantie, Million negen kandidaten,
+// tie-breakers bokalen. Gebruikt door de popup "Uitleg bonussen" (Bonus Tabel en Omzet Overzicht).
 
 export const BRON = "Synsel Techniek · toelichting voor consultants · 4 december 2026";
 
@@ -64,9 +65,9 @@ export const BONUS_SECTIES: BonusSectie[] = [
       "Een maandbonus waarvan de hoogte volgt uit de omzetbonusstaffel en de omzet in de referentieperiode.",
     feiten: [
       { label: "Bonus", waarde: "€200 – €10.000 per maand" },
-      { label: "Telt mee", waarde: "Detachering, margefacturatie en vervroegde overnames; W&S niet" },
+      { label: "Telt mee", waarde: "Detachering, margefacturatie en vervroegde overnames" },
       { label: "Periodes", waarde: "P1 tot en met P12 worden gebruikt voor de berekening" },
-      { label: "Let op", waarde: "Over P13 wordt geen omzetbonus uitgekeerd" },
+      { label: "Let op", waarde: "W&S telt niet mee. Over P13 wordt geen omzetbonus uitgekeerd." },
     ],
   },
   {
@@ -77,9 +78,9 @@ export const BONUS_SECTIES: BonusSectie[] = [
     samenvatting: "De rollingforecastbonus beloont je maandelijks voor het omzetniveau van een volgende salarisstap.",
     feiten: [
       { label: "Bonus", waarde: "€500 bruto per maand per RF-stap" },
-      { label: "Referentie", waarde: "Gemiddelde omzet van de laatste drie meetellende periodes × 13 = RF-jaarniveau" },
-      { label: "Telt niet mee", waarde: "Vakantieperiodes P1, P8, P9 en P13" },
-      { label: "Telt mee", waarde: "Detachering, margefacturatie en (vervroegde) overnames; W&S niet" },
+      { label: "Referentie", waarde: "Gemiddelde omzet laatste drie meetellende periodes × 13" },
+      { label: "Telt niet mee (omzet)", waarde: "Vakantieperiodes P1, P8, P9 en P13" },
+      { label: "Telt mee", waarde: "Detachering, margefacturatie en (vervroegde) overnames" },
     ],
   },
   {
@@ -91,7 +92,7 @@ export const BONUS_SECTIES: BonusSectie[] = [
       "Fast Growers stimuleert groei en is ook bereikbaar voor consultants met weinig beginomzet. De clubs 7,5 Ton en Million geven een extra beloning aan topconsultants.",
     feiten: [
       { label: "Bonus", waarde: "€500 – €2.000 per maand" },
-      { label: "Telt mee", waarde: "Detachering, margefacturatie en vervroegde overnames; W&S niet" },
+      { label: "Telt mee", waarde: "Detachering, margefacturatie en vervroegde overnames" },
       { label: "Vakantieperiodes", waarde: "Clubbonussen lopen door in vakantieperiodes" },
       { label: "Uitval", waarde: "Wordt alleen in niet-vakantieperiodes getoetst" },
     ],
@@ -207,7 +208,8 @@ export const RF_STAPPEN: [number, number][] = [
   [1_500_000, 115_385],
 ];
 
-const BEHOUD_TON_MILLION = "Houd de omzetgrens vast en heb minimaal zes geplaatste kandidaten in de laatste drie niet-vakantieperiodes.";
+// 7,5 Ton: zes kandidaten (PDF). Million: negen, op verzoek van Synsel (dec 2026) omdat je de miljoen anders niet vasthoudt.
+const behoud = (aantal: string) => `Houd de omzetgrens vast en heb minimaal ${aantal} geplaatste kandidaten in de laatste drie niet-vakantieperiodes.`;
 
 export const HPC_CLUBS: { club: string; bonusPerMaand: number; toegang: string; behoud: string; geleKaarten?: boolean; periodeomzet?: number; jaarniveau?: number }[] = [
   {
@@ -217,24 +219,58 @@ export const HPC_CLUBS: { club: string; bonusPerMaand: number; toegang: string; 
     behoud: "Onder €7.500 groei krijg je een gele kaart. Bij twee gele kaarten stoppen je deelname aan de Fast Growers Club en de bijbehorende bonus. Bij herstel van de norm kun je terugkeren.",
     geleKaarten: true,
   },
-  { club: "HPC 7,5 Ton", bonusPerMaand: 1000, toegang: "Minimaal €57.692 periodeomzet (jaarniveau €750.000).", behoud: BEHOUD_TON_MILLION, periodeomzet: 57_692, jaarniveau: 750_000 },
-  { club: "HPC Million", bonusPerMaand: 2000, toegang: "Minimaal €76.923 periodeomzet (jaarniveau €1.000.000).", behoud: BEHOUD_TON_MILLION, periodeomzet: 76_923, jaarniveau: 1_000_000 },
+  { club: "HPC 7,5 Ton", bonusPerMaand: 1000, toegang: "Minimaal €57.692 periodeomzet (jaarniveau €750.000).", behoud: behoud("zes"), periodeomzet: 57_692, jaarniveau: 750_000 },
+  { club: "HPC Million", bonusPerMaand: 2000, toegang: "Minimaal €76.923 periodeomzet (jaarniveau €1.000.000).", behoud: behoud("negen"), periodeomzet: 76_923, jaarniveau: 1_000_000 },
 ];
+
+/** Voorwaarden om de rollingforecastbonus te houden; toelichting aangevuld door Synsel (dec 2026) */
+export const RF_VOORWAARDEN = {
+  kpis: ["Gemiddeld twintig gesprekken gepland hebben per periode.", "Minimaal zes geplaatste kandidaten hebben in drie periodes."],
+  stop: "Niet gehaald? Dan stopt de bonus direct.",
+  toelichting: [
+    "Vakantieperiodes tellen bij deze KPI's gewoon mee: we kijken naar het gemiddelde van de afgelopen drie periodes.",
+    "Het gaat erom dat je structureel laat zien dat je je omzet behoudt of laat groeien. Daarvoor zijn deze KPI's nodig.",
+    "Plan je eigen vakantie dus slim, met oog op de vakanties bij klant en kandidaat.",
+  ],
+};
 
 export const HOUDING_EN_GEDRAG =
   "Het management beoordeelt ook ondernemerschap, assertiviteit en de inzet om het meeste uit je werk te halen. Bij onvoldoende houding of gedrag kan het management het lidmaatschap en de bijbehorende clubbonus beëindigen. Dit geldt voor alle drie de HPC-clubs.";
 
-export const BOKALEN: { naam: string; prijs: number; waarop: string; ondergrens: string; periodes: string }[] = [
+/** Tie-breakers: aanvulling van Synsel (dec 2026), staan niet in de PDF */
+export const BOKALEN: { naam: string; prijs: number; waarop: string; ondergrens: string; periodes: string; tieBreakers: string[] }[] = [
   {
     naam: "Meeste Omzetgroei",
     prijs: 1000,
-    waarop: "Grootste groei van detachering en margefacturatie t.o.v. de vorige niet-vakantieperiode.",
+    waarop: "Grootste groei van detachering, margefacturatie en vervroegde overnames t.o.v. de vorige niet-vakantieperiode.",
     ondergrens: "€3.500 groei",
     periodes: "P2–P7 en P10–P12",
+    tieBreakers: ["Meeste starts", "Meeste gesprekken gepland", "Hoogste periodeomzet"],
   },
-  { naam: "Margebaas", prijs: 500, waarop: "Hoogste totale potentiële marge van de geplaatste kandidaten.", ondergrens: "2 geplaatste kandidaten", periodes: "Alle dertien" },
-  { naam: "Plaatsingskanon", prijs: 500, waarop: "Meeste geplaatste kandidaten.", ondergrens: "3 geplaatste kandidaten", periodes: "Alle dertien" },
-  { naam: "Gesprekkengoeroe", prijs: 500, waarop: "Meeste geplande gesprekken.", ondergrens: "24 gesprekken", periodes: "Alle dertien" },
+  {
+    naam: "Margebaas",
+    prijs: 500,
+    waarop: "Hoogste totale potentiële marge van de geplaatste kandidaten.",
+    ondergrens: "2 geplaatste kandidaten",
+    periodes: "Alle dertien",
+    tieBreakers: ["Hoogste potentiële omzet", "Meeste starts", "Hoogste periodeomzet"],
+  },
+  {
+    naam: "Plaatsingskanon",
+    prijs: 500,
+    waarop: "Meeste geplaatste kandidaten.",
+    ondergrens: "3 geplaatste kandidaten",
+    periodes: "Alle dertien",
+    tieBreakers: ["Hoogste potentiële omzet", "Hoogste potentiële marge", "Meeste gesprekken gepland"],
+  },
+  {
+    naam: "Gesprekkengoeroe",
+    prijs: 500,
+    waarop: "Meeste geplande gesprekken.",
+    ondergrens: "24 gesprekken",
+    periodes: "Alle dertien",
+    tieBreakers: ["Meeste unieke kandidaten op gesprek", "Meeste starts", "Hoogste periodegroei"],
+  },
 ];
 
 /** ja = telt mee, nee = telt niet mee, vervroegd = alleen vervroegde overnames, onbekend = niet genoemd in het document */
@@ -245,7 +281,7 @@ export const OMZET_TELT_MEE: { sectie: BonusSectieId; bonus: string; telt: [Telt
   { sectie: "omzetbonus", bonus: "Omzetbonus", telt: ["ja", "ja", "vervroegd", "nee"] },
   { sectie: "rollingforecast", bonus: "Rollingforecastbonus", telt: ["ja", "ja", "ja", "nee"] },
   { sectie: "hpc", bonus: "HPC-clubs", telt: ["ja", "ja", "vervroegd", "nee"] },
-  { sectie: "bokalen", bonus: "Bokaal Meeste Omzetgroei", telt: ["ja", "ja", "onbekend", "onbekend"] },
+  { sectie: "bokalen", bonus: "Bokaal Meeste Omzetgroei", telt: ["ja", "ja", "vervroegd", "nee"] },
 ];
 
 export const OPZEGGEN_REGEL = "Volgens het beleid van Synsel stoppen alle bonusuitkeringen zodra een consultant opzegt.";

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { BONUS_SECTIES, HPC_CLUBS, OMZETBONUS_KALENDER, OMZETBONUS_STAFFEL, OMZET_TELT_MEE, RF_STAPPEN, SALARISHUIS, TARGETBONUS_STAFFEL } from "./bonusUitleg";
+import { BOKALEN, BONUS_SECTIES, HPC_CLUBS, OMZETBONUS_KALENDER, OMZETBONUS_STAFFEL, OMZET_TELT_MEE, RF_STAPPEN, SALARISHUIS, TARGETBONUS_STAFFEL } from "./bonusUitleg";
 
 const oplopend = (rijen: [number, number][]) => rijen.every(([o, b], i) => i === 0 || (o > rijen[i - 1][0] && b > rijen[i - 1][1]));
 
@@ -32,6 +32,15 @@ describe("bonusUitleg", () => {
 
   it("laat de salarisstappen gelijk lopen met de RF-jaarniveaus", () => {
     RF_STAPPEN.forEach(([jaar]) => expect(SALARISHUIS.some((s) => s.omzetVanaf === jaar)).toBe(true));
+  });
+
+  it("geeft elke bokaal drie tie-breakers", () => {
+    BOKALEN.forEach((b) => expect(b.tieBreakers).toHaveLength(3));
+  });
+
+  it("vraagt voor behoud van HPC Million negen en voor 7,5 Ton zes geplaatste kandidaten", () => {
+    expect(HPC_CLUBS.find((c) => c.club === "HPC Million")?.behoud).toContain("negen");
+    expect(HPC_CLUBS.find((c) => c.club === "HPC 7,5 Ton")?.behoud).toContain("zes");
   });
 
   it("verwijst in de omzetmatrix alleen naar bestaande secties", () => {

@@ -14,6 +14,7 @@ import {
   Landmark,
   LayoutGrid,
   Minus,
+  ShieldCheck,
   Target,
   TrendingUp,
   Trophy,
@@ -38,6 +39,7 @@ import {
   OMZET_TELT_MEE,
   OPZEGGEN_REGEL,
   RF_STAPPEN,
+  RF_VOORWAARDEN,
   SALARISHUIS,
   TARGETBONUS_STAFFEL,
   VAKANTIEPERIODES,
@@ -381,7 +383,7 @@ function Omzetbonus() {
 function Rollingforecast() {
   return (
     <>
-      <Blok titel="RF-stappen">
+      <Blok titel="RF-stappen en bonusladder" uitleg="Haal je een RF-stap? Dan krijg je €500 bruto per maand extra. Elke stap hoger betekent opnieuw €500 bruto per maand extra.">
         <div className="overflow-x-auto rounded-lg border border-border">
           <table className="w-full text-sm">
             <tbody>
@@ -389,6 +391,12 @@ function Rollingforecast() {
                 <th className="whitespace-nowrap px-3 py-1.5 text-left text-xs font-semibold text-muted-foreground">RF-jaarniveau</th>
                 {RF_STAPPEN.map(([jaar]) => (
                   <td key={jaar} className="whitespace-nowrap px-3 py-1.5 text-right font-semibold tabular-nums text-foreground">{eur(jaar)}</td>
+                ))}
+              </tr>
+              <tr className="border-t border-border">
+                <th className="whitespace-nowrap px-3 py-1.5 text-left text-xs font-semibold text-muted-foreground">Benodigde omzet over drie meetellende periodes</th>
+                {RF_STAPPEN.map(([jaar, periode]) => (
+                  <td key={jaar} className="whitespace-nowrap px-3 py-1.5 text-right tabular-nums text-foreground">{eur(periode * 3)}</td>
                 ))}
               </tr>
               <tr className="border-t border-border">
@@ -401,21 +409,12 @@ function Rollingforecast() {
           </table>
         </div>
       </Blok>
-      <Blok titel="Zo werkt het">
-        <ol className="grid gap-2 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)_minmax(0,1fr)]">
-          <Stap nr={1} titel="Bonusladder">
-            <Lijst items={["Haal je een RF-stap? Dan krijg je €500 bruto per maand extra.", "Elke stap hoger betekent opnieuw €500 bruto per maand extra."]} />
+      <div className="grid gap-2 md:grid-cols-2">
+        <ol className="space-y-2">
+          <Stap nr={1} titel="Lock-in (minimaal drie maanden)">
+            <Lijst items={["Haal je een stap? Dan houd je de bonus minimaal drie maanden, zolang je aan de voorwaarden om de bonus te houden voldoet."]} />
           </Stap>
-          <Stap nr={2} titel="Lock-in (minimaal drie maanden)">
-            <Lijst items={["Haal je een stap? Dan houd je de bonus minimaal drie maanden, onder de onderstaande voorwaarden."]} />
-            <div className="mt-2 rounded-md bg-muted/50 p-2.5">
-              <div className="text-xs font-semibold text-foreground">Voorwaarden om de bonus te houden</div>
-              <div className="mb-1 text-[11px] text-muted-foreground">Binnen die drie maanden moet je:</div>
-              <Lijst items={["Gemiddeld twintig gesprekken gepland hebben per periode.", "Minimaal zes geplaatste kandidaten hebben in drie periodes."]} />
-              <p className="mt-1.5 text-sm font-semibold text-destructive">Niet gehaald? Dan stopt de bonus direct.</p>
-            </div>
-          </Stap>
-          <Stap nr={3} titel="Na drie maanden: behoud of terugval">
+          <Stap nr={2} titel="Na drie maanden: behoud of terugval">
             <Lijst
               items={[
                 "We blijven telkens kijken naar je laatste drie meetellende periodes.",
@@ -425,7 +424,19 @@ function Rollingforecast() {
             />
           </Stap>
         </ol>
-      </Blok>
+        {/* Los van de lock-in: de KPI-voorwaarden, waarbij vakantieperiodes wel meetellen */}
+        <section className="rounded-lg border border-primary/40 bg-primary/5 p-3">
+          <div className="flex items-center gap-2">
+            <ShieldCheck className="h-5 w-5 shrink-0 text-primary" />
+            <h4 className="text-sm font-semibold leading-tight text-foreground">Voorwaarden om de bonus te houden</h4>
+          </div>
+          <div className="mt-2">
+            <Lijst items={RF_VOORWAARDEN.kpis} />
+            <p className="mt-1.5 text-sm font-semibold text-destructive">{RF_VOORWAARDEN.stop}</p>
+          </div>
+          <p className="mt-2 rounded-md bg-background/70 p-2.5 text-xs leading-relaxed text-foreground/90">{RF_VOORWAARDEN.toelichting.join(" ")}</p>
+        </section>
+      </div>
     </>
   );
 }
@@ -466,7 +477,7 @@ function Hpc() {
 
 function Bokalen() {
   return (
-    <Blok titel="De vier bokalen">
+    <Blok titel="De vier bokalen" uitleg="Bij een gelijke stand beslissen de tie-breakers, in deze volgorde.">
       <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
         {BOKALEN.map((b) => (
           <div key={b.naam} className="flex flex-col rounded-lg border border-border p-3">
@@ -488,6 +499,10 @@ function Bokalen() {
                 <dd className="text-right font-medium text-foreground">{b.periodes}</dd>
               </div>
             </dl>
+            <KleinKopje>Tie-breakers</KleinKopje>
+            <ol className="mt-0.5 list-decimal space-y-0.5 pl-4 text-xs text-foreground/90 marker:text-muted-foreground">
+              {b.tieBreakers.map((t) => <li key={t}>{t}</li>)}
+            </ol>
           </div>
         ))}
       </div>
